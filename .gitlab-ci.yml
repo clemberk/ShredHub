@@ -35,7 +35,7 @@ push:
     entrypoint: [""]
   variables:
     CI_REGISTRY_IMAGE: "gitlab.dit.htwk-leipzig.de:5050/sose2024/shredhub"
-    NametoBuild: "ShredHub"
+    BUILD_NAME: "ShredHub"
   stage: push
   dependencies:
     - test
@@ -43,7 +43,7 @@ push:
     - /kaniko/executor
       --context "${CI_PROJECT_DIR}"
       --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
-      --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:$CI_REGISTRY_USER"
-      --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:latest"
+      --destination "${CI_REGISTRY_IMAGE}/${BUILD_NAME}:$CI_REGISTRY_USER"
+      --destination "${CI_REGISTRY_IMAGE}/${BUILD_NAME}:latest"
   rules:
     - if: $CI_COMMIT_REF_NAME == "main"
