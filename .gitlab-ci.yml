@@ -44,4 +44,4 @@ push:
       --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:$CI_REGISTRY_USER"
       --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:latest"
   rules:
-    - if: $CI_COMMIT_REF_NAME == main
+    - if: $CI_COMMIT_REF_NAME == "main"
