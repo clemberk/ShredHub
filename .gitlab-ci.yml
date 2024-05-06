@@ -26,6 +26,7 @@ test:
     - build
   script:
     - npx playwright install
+    - npx playwright install-deps
     - npm test
 
 push:
