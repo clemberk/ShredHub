@@ -26,3 +26,22 @@ test:
     - build
   script:
     - npm test
+
+push:
+  image:
+    name: gcr.io/kaniko-project/executor:v1.9.0-debug
+    entrypoint: [""]
+  variables:
+    CI_REGISTRY_IMAGE: "gitlab.dit.htwk-leipzig.de:5050/sose2024/shredhub"
+    NametoBuild: "ShredHub"
+  stage: push
+  dependencies:
+    - test
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}"
+      --dockerfile "${CI_PROJECT_DIR}/Dockerfile"
+      --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:$CI_REGISTRY_USER"
+      --destination "${CI_REGISTRY_IMAGE}/${NametoBuild}:latest"
+  rules:
+    - if: $CI_COMMIT_REF_NAME == main
