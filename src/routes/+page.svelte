@@ -25,12 +25,16 @@
 		}
 	});
 
+	import App from '../components/App.svelte';
+	import Menu from '../components/Menu.svelte';
 </script>
 
 <div class="app">
 
 	<main>
-		<p>Hello world</p>
+		<h1>Hello world</h1>
+		<App />
+		<Menu />
 	</main>
 
 </div>
