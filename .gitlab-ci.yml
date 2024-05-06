@@ -25,6 +25,7 @@ test:
   dependencies:
     - build
   script:
+    - npx playwright install
     - npm test
 
 push:
