@@ -29,20 +29,20 @@ test:
     - npx playwright install-deps
     - npm test
 
-push:
-  image:
-    name: gcr.io/kaniko-project/executor:v1.14.0-debug
-    entrypoint: [""]
-  variables:
-    MY_CI_REGISTRY: "gitlab.dit.htwk-leipzig.de:5050/sose2024/shredhub"
-    BUILD_NAME: "ShredHub"
-  stage: push
-  dependencies:
-    - test
-  script:
-    - /kaniko/executor
-      --context "$CI_PROJECT_DIR"
-      --dockerfile "$CI_PROJECT_DIR/Dockerfile"
-      --destination "${MY_CI_REGISTRY}/${BUILD_NAME}:latest"
-  rules:
-    - if: $CI_COMMIT_REF_NAME == "main"
+#push:
+#  image:
+#    name: gcr.io/kaniko-project/executor:v1.14.0-debug
+#    entrypoint: [""]
+#  variables:
+#    MY_CI_REGISTRY: "gitlab.dit.htwk-leipzig.de:5050/sose2024/shredhub"
+#    BUILD_NAME: "ShredHub"
+#  stage: push
+#  dependencies:
+#    - test
+#  script:
+#    - /kaniko/executor
+#      --context "$CI_PROJECT_DIR"
+#      --dockerfile "$CI_PROJECT_DIR/Dockerfile"
+#      --destination "${MY_CI_REGISTRY}/${BUILD_NAME}:latest"
+#  rules:
+#    - if: $CI_COMMIT_REF_NAME == "main"
