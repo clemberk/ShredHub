@@ -29,9 +29,7 @@
 
 	
 </script>
-<main>	
-	
-</main>
+<App />
 
 <style>
 

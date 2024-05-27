@@ -1,6 +1,6 @@
 <script>
 	import Map from './Map.svelte';
-	import Popup from '../components/Popup.svelte';
+	import Popup from './Popup.svelte';
   	let showPopup = false;
 
   	const togglePopup = () => {
