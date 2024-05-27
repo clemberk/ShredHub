@@ -22,14 +22,14 @@
 		requestAnimationFrame(() => {
 			const mapContainer = document.getElementById('map');
 			if (mapContainer) {
-				map = L.map(mapContainer).setView([51.0000, 20.0000], 5);
+				map = L.map(mapContainer).setView([51.3397, 12.3731], 14.5);
 				L.tileLayer(
 					'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
 					{	
 						attribution: `&copy;<a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>,
 									&copy;<a href="https://carto.com/attributions" target="_blank">CARTO</a>`,
 						subdomains: 'abcd',
-						maxZoom: 14,
+						maxZoom: 40,
 					}
 				).addTo(map);
 			} else {
@@ -46,10 +46,12 @@
 
 <svelte:window on:resize={resizeMap} />
 
-<div id="map" class="map" style="width: 400px; height: 400px;"/>
+<!-- <div id="map" style="width: 1680px; height: 900px"/> -->
+<div id="map" style="width: 100%; height: 100%"/>
 
 <style>
-	.map :global(.marker-text) {
+
+	#map :global(.marker-text) {
 		text-align:center;
 		font-weight:600;
 		background-color:#444;
@@ -57,7 +59,7 @@
 		border-radius:0.5rem;
 	}
 	
-	.map :global(.map-marker) {
+	#map :global(.map-marker) {
 		width:30px;
 		transform:translateX(-50%) translateY(-25%);
 	}
