@@ -26,19 +26,8 @@
 	});
 
 	import App from '../components/App.svelte';
-	import Menu from '../components/Menu.svelte';
 </script>
-
-<div class="app">
-
-	<main>
-		<h1>Hello world</h1>
-		<App />
-		<Menu />
-	</main>
-
-</div>
-
+<App></App>
 <style>
 	.app {
 		display: flex;

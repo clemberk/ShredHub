@@ -1,10 +1,8 @@
 <script>
-	// logic goes here
+	import Map from './Map.svelte';
 </script>
 
-<div class="menu">
-    
-</div>
+<Map/>
 
 <style>
 	/* styles go here */
