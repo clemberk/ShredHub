@@ -9,153 +9,47 @@
 	Thanks to heroicons.dev for all the icons used here.
 	*/
 	
-	import L from 'leaflet';
-    import * as markerIcons from './markers.js';
+	import { onMount } from 'svelte';
 	let map;
-	
-	const markerLocations = [
-		[51.0000, 20.0000],
-	];
-	
-	const initialView = [51.0000, 20.0000];
-	function createMap(container) {
-	  let m = L.map(container, {preferCanvas: true }).setView(initialView, 5);
-    L.tileLayer(
-	    'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-	    {
-	      attribution: `&copy;<a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>,
-	        &copy;<a href="https://carto.com/attributions" target="_blank">CARTO</a>`,
-	      subdomains: 'abcd',
-	      maxZoom: 14,
-	    }
-	  ).addTo(m);
+	let L;
 
-    return m;
-    }
-	
-	let toolbar = L.control({ position: 'topright' });
-	let toolbarComponent;
-	toolbar.onAdd = (map) => {
-		let div = L.DomUtil.create('div');
-		toolbarComponent = new MapToolbar({
-			target: div,
-			props: {}
-		});
-
-		toolbarComponent.$on('click-reset', () => {
-			map.setView(initialView, 5, { animate: true })
-		})
-
-		return div;
+	async function importLeaflet() {
+		L = await import('leaflet');
 	}
 
-	toolbar.onRemove = () => {
-		if(toolbarComponent) {
-			toolbarComponent.$destroy();
-			toolbarComponent = null;
-		}
-	};
-	
-	// Create a popup with a Svelte component inside it and handle removal when the popup is torn down.
-	// `createFn` will be called whenever the popup is being created, and should create and return the component.
-	function bindPopup(marker, createFn) {
-		let popupComponent;
-		marker.bindPopup(() => {
-			let container = L.DomUtil.create('div');
-			popupComponent = createFn(container);
-			return container;
-	    });
-
-		marker.on('popupclose', () => {
-			if(popupComponent) {
-				let old = popupComponent;
-				popupComponent = null;
-				// Wait to destroy until after the fadeout completes.
-				setTimeout(() => {
-					old.$destroy();
-				}, 500);
-
+	onMount(async() => {
+		await importLeaflet();
+		requestAnimationFrame(() => {
+			const mapContainer = document.getElementById('map');
+			if (mapContainer) {
+				map = L.map(mapContainer).setView([51.0000, 20.0000], 5);
+				L.tileLayer(
+					'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+					{	
+						attribution: `&copy;<a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>,
+									&copy;<a href="https://carto.com/attributions" target="_blank">CARTO</a>`,
+						subdomains: 'abcd',
+						maxZoom: 14,
+					}
+				).addTo(map);
+			} else {
+				console.error("Map container not found");
 			}
 		});
-	}
-	
-	let markers = new Map();
-	
-	function markerIcon(count) {
-		let html = `<div class="map-marker"><div>${markerIcons.library}</div><div class="marker-text">${count}</div></div>`;
-		return L.divIcon({
-			html,
-			className: 'map-marker'
-		});
-	}
-	
-
-	function createMarker(loc) {
-		let count = Math.ceil(Math.random() * 25);
-		let icon = markerIcon(count);
-		let marker = L.marker(loc, {icon});
-		bindPopup(marker, (m) => {
-			let c = new MarkerPopup({
-				target: m,
-				props: {
-					count
-				}
-			});
-			
-			c.$on('change', ({detail}) => {
-				count = detail;
-				marker.setIcon(markerIcon(count));
-			});
-			
-			return c;
-		});
-		
-		return marker;
-	}
-
-
-	let markerLayers;
-  function mapAction(container) {
-    map = createMap(container); 
-		toolbar.addTo(map);
-		
-		markerLayers = L.layerGroup()
- 		for(let location of markerLocations) {
- 			let m = createMarker(location);
-			markerLayers.addLayer(m);
- 		}
-				
-		markerLayers.addTo(map);		
-    return {
-       destroy: () => {
-				 toolbar.remove();
-				 map.remove();
-				 map = null;
-			 }
-    };
-	}
-	
-	// We could do these in the toolbar's click handler but this is an example
-	// of modifying the map with reactive syntax.
-	$: if(markerLayers && map) {
-		if(eye) {
-			markerLayers.addTo(map);
-		} else {
-			markerLayers.remove();
-		}
-	}
-	
+	});
 
 	function resizeMap() {
 	  if(map) { map.invalidateSize(); }
-  }
+  	}
 
 </script>
+
 <svelte:window on:resize={resizeMap} />
+
+<div id="map" class="map" style="width: 400px; height: 400px;"/>
 
 <style>
 	.map :global(.marker-text) {
-		width:100%;
 		text-align:center;
 		font-weight:600;
 		background-color:#444;
@@ -172,4 +66,3 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.6.0/dist/leaflet.css"
    integrity="sha512-xwE/Az9zrjBIphAcBb3F6JVqxf46+CDLwfLMHloNu6KEQCAWi6HcDUbeOfBIptF7tcCzusKFjFw2yuvEpDL9wQ=="
    crossorigin=""/>
-<div class="map" style="height:100%;width:100%" use:mapAction />
