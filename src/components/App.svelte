@@ -1,10 +1,9 @@
 <script>
-	// logic goes here
+	import Map from './Map.svelte';
 </script>
+<h1>Shred Hub</h1>
 
-<div class="menu">
-    
-</div>
+<Map/>
 
 <style>
 	/* styles go here */
