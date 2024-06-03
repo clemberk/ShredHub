@@ -4,10 +4,49 @@
 	import Toolbar from './Toolbar.svelte';
 	let map;
 	let L;
+	let markers = [];
+	let tempMarker
+
+	function getApplyMarkerButtonDiv() {
+		const div = document.createElement("div");
+
+    	const button = document.createElement("button");
+    	button.innerHTML = "Apply Marker";
+
+		button.onclick = function() {
+				if (tempMarker) {
+				const newMarker = L.marker(tempMarker.getLatLng()).addTo(map)
+				.bindPopup(`Marker at ${tempMarker.getLatLng().lat}, ${tempMarker.getLatLng().lng}`)
+				.openPopup();
+				markers.push(newMarker);
+				map.removeLayer(tempMarker);
+				tempMarker = null;
+			}
+		}
+
+    	div.appendChild(button);
+
+		return div;
+	}
+
 
 	async function importLeaflet() {
 		L = await import('leaflet');
 	}
+
+	function setTempMarker(latlng) {
+		if (tempMarker) {
+			map.removeLayer(tempMarker);
+		}
+		tempMarker = L.marker(latlng, { draggable: true }).addTo(map).bindPopup(getApplyMarkerButtonDiv()).openPopup();
+
+	}
+
+	function setTempMarkerOnClick(map) {
+		map.on('click', function(e) {
+			setTempMarker(e.latlng);
+		});
+  }
 
 	onMount(async () => {
 		await importLeaflet();
@@ -41,6 +80,8 @@
 			} else {
 				console.error('Map container not found');
 			}
+
+			setTempMarkerOnClick(map);
 		});
 	});
 
@@ -49,11 +90,11 @@
 			map.invalidateSize();
 		}
 	}
+
 </script>
 
 <svelte:window on:resize={resizeMap} />
 
-<!-- <div id="map" style="width: 1680px; height: 900px"/> -->
 <div id="map" style="width: 100%; height: 100%" />
 
 <link
