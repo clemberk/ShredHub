@@ -1,10 +1,27 @@
 <script>
+	import BottomAppBar from './BottomAppBar.svelte';
 	import Map from './Map.svelte';
 </script>
-<h1>Shred Hub</h1>
 
-<Map/>
+<div class="flexy">
+	<div class="map-wrapper">
+		<Map />
+	</div>
+	<BottomAppBar />
+</div>
 
 <style>
-	/* styles go here */
+	.map-wrapper {
+		z-index: 0;
+		height: 93%;
+		flex-basis: 0;
+		display: block;
+		flex-grow: 1;
+		overflow: auto;
+		}
+	.flexy {
+		height: 100%;
+		display: flex;
+		flex-wrap: wrap;
+	}
 </style>

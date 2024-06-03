@@ -1,5 +1,4 @@
 <script>
-
 	import { onMount } from 'svelte';
 	import Toolbar from './Toolbar.svelte';
 	let map;
@@ -36,7 +35,7 @@
 						toolbarComponent.togglePopup();
 					});
 					return div;
-				}
+				};
 				toolbar.addTo(map);
 			} else {
 				console.error('Map container not found');
@@ -54,7 +53,7 @@
 <svelte:window on:resize={resizeMap} />
 
 <!-- <div id="map" style="width: 1680px; height: 900px"/> -->
-<div id="map" style="width: 100%; height: 100%" />
+<div id="map" style="width: 100%; height: 100%; z-index:0"/>
 
 <link
 	rel="stylesheet"
@@ -64,6 +63,7 @@
 />
 
 <style>
+	
 	#map :global(.marker-text) {
 		text-align: center;
 		font-weight: 600;
