@@ -1,19 +1,22 @@
-<script>
+<script lang="ts">
 
+	import type { FormData } from '../types/FormData';
+	import Logo from '../assets/shredhub_logo.png';
 	import { onMount } from 'svelte';
 	import Toolbar from './Toolbar.svelte';
-	let map;
-	let L;
-	let markers = [];
-	let tempMarker = null;
-	let formData = null;
-	let markerData = null;
+	
+
+	let map : L.Map;
+	let L: any;
+	let markers: L.Marker[] = [];
+	let tempMarker: L.Marker | null = null;
+	let formData: FormData | null = null;
 
 	async function importLeaflet() {
 		L = await import('leaflet');
 	}
 
-	function setTempMarker(latlng) {
+	function setTempMarker(latlng: L.LatLng) {
 		if (tempMarker) {
 			map.removeLayer(tempMarker);
 		}
@@ -35,16 +38,16 @@
     	button.innerHTML = "Apply Marker";
 
 		button.onclick = function() {
-			const newMarker = L.marker(tempMarker.getLatLng()).addTo(map).bindPopup(
+			const newMarker = L.marker(tempMarker?.getLatLng()).addTo(map).bindPopup(
 				`
-				<strong>${formData.title}</strong><br>
-				${formData.description}<br>
+				<strong>${formData?.title}</strong><br>
+				${formData?.description}<br>
 				<img src="" alt="Bild-Platzhalter" style="width: 100px; height: auto;">
 				`
 			)
 
 				markers.push(newMarker);
-				map.removeLayer(tempMarker);
+				if (tempMarker) map.removeLayer(tempMarker);
 				tempMarker = null;
 				formData = null;
 				map.off('click');
@@ -72,7 +75,7 @@
 				// Add toolbar to the map canvas
 				let toolbar = L.control({ position: 'topright' });
 				let toolbarComponent;
-				toolbar.onAdd = (map) => {
+				toolbar.onAdd = () => {
 					let div = L.DomUtil.create('div');
 					toolbarComponent = new Toolbar({
 						target: div,
@@ -86,7 +89,7 @@
 				}
 				toolbar.addTo(map);
 
-				setTempMarkerOnClick(map);
+				setTempMarkerOnClick();
 			} else {
 				console.error('Map container not found');
 			}
@@ -103,7 +106,13 @@
 
 <svelte:window on:resize={resizeMap} />
 
-<div id="map" style="width: 100%; height: 100%" />
+<div class="map-container">
+	<div id="map" class="map"></div>
+		<div class="map-overlay">
+			<img src={Logo} alt="ShredHub">
+		</div>
+	</div>
+<div id="map"/>
 
 <link
 	rel="stylesheet"
@@ -113,6 +122,26 @@
 />
 
 <style>
+	.map-container {
+		position: relative;
+		width: 100%;
+		height: 100%;
+	}
+
+	.map {
+		width: 100%;
+		height: 100%;
+	}
+
+	.map-overlay {
+    position: absolute;
+    top: 5%;
+    left: 50%;
+	transform: translate(-50%, -50%);
+    color: black;
+    z-index: 1000; /* Hohe Z-Index, damit es über der Karte liegt */
+  }
+
 	#map :global(.marker-text) {
 		text-align: center;
 		font-weight: 600;

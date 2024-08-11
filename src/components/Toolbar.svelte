@@ -18,7 +18,7 @@
 
 <button type="button" on:click={togglePopup} title="Add Spot">Add new Spot</button>
 {#if showPopup}
-    <Popup onSubmit={handleSubmit} isOpen={showPopup} onClose={togglePopup} />
+    <Popup onSubmit={handleSubmit} onClose={togglePopup} />
 {/if}
 
 <style>
