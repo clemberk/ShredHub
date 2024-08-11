@@ -7,12 +7,19 @@
 
   	const togglePopup = () => {
         showPopup = !showPopup;
-        dispatch('togglePopup', showPopup);
+        //dispatch('togglePopup', showPopup);
   	};
+
+    const handleSubmit = (data) => {
+        dispatch("formSubmitted", data);
+        togglePopup();
+    }
 </script>
 
 <button type="button" on:click={togglePopup} title="Add Spot">Add new Spot</button>
-<Popup isOpen={showPopup} onClose={togglePopup} />
+{#if showPopup}
+    <Popup onSubmit={handleSubmit} isOpen={showPopup} onClose={togglePopup} />
+{/if}
 
 <style>
 

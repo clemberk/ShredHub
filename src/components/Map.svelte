@@ -5,49 +5,9 @@
 	let map;
 	let L;
 	let markers = [];
-	let tempMarker
-
-
-
-	function getRemoveMarkerButtonDiv(marker) {
-		const div = document.createElement("div");
-
-    	const button = document.createElement("button");
-    	button.innerHTML = "Remove Marker";
-
-		button.onclick = function() {
-				map.removeLayer(marker)
-				markerIndex = markers.indexOf(marker);
-				markers.pop(marker)
-			}
-		
-			return button
-		}
-
-	function getApplyMarkerButtonDiv() {
-		const div = document.createElement("div");
-
-    	const button = document.createElement("button");
-    	button.innerHTML = "Apply Marker";
-
-		button.onclick = function() {
-				if (tempMarker) {
-				const newMarker = L.marker(tempMarker.getLatLng()).addTo(map)
-				.bindPopup(`Marker at ${tempMarker.getLatLng().lat}, ${tempMarker.getLatLng().lng}`)
-				.openPopup();
-				newMarker.bindPopup(getRemoveMarkerButtonDiv(newMarker))
-
-				markers.push(newMarker);
-				map.removeLayer(tempMarker);
-				tempMarker = null;
-			}
-		}
-
-    	div.appendChild(button);
-
-		return div;
-	}
-
+	let tempMarker = null;
+	let formData = null;
+	let markerData = null;
 
 	async function importLeaflet() {
 		L = await import('leaflet');
@@ -61,11 +21,39 @@
 
 	}
 
-	function setTempMarkerOnClick(map) {
-		map.on('click', function(e) {
-			setTempMarker(e.latlng);
-		});
-  }
+	function setTempMarkerOnClick() {
+		if (map && formData) {
+			map.on('click', function(e) {
+				setTempMarker(e.latlng);
+			});
+		}
+	}
+
+	function getApplyMarkerButtonDiv() {
+		const div = document.createElement("div");
+    	const button = document.createElement("button");
+    	button.innerHTML = "Apply Marker";
+
+		button.onclick = function() {
+			const newMarker = L.marker(tempMarker.getLatLng()).addTo(map).bindPopup(
+				`
+				<strong>${formData.title}</strong><br>
+				${formData.description}<br>
+				<img src="" alt="Bild-Platzhalter" style="width: 100px; height: auto;">
+				`
+			)
+
+				markers.push(newMarker);
+				map.removeLayer(tempMarker);
+				tempMarker = null;
+				formData = null;
+				map.off('click');
+			}
+
+    	div.appendChild(button);
+
+		return div;
+	}
 
 	onMount(async () => {
 		await importLeaflet();
@@ -90,17 +78,18 @@
 						target: div,
 						props: {}
 					});
-					toolbarComponent.$on('togglePopup', (event) => {
-						toolbarComponent.togglePopup();
+					toolbarComponent.$on('formSubmitted', (event) => {
+						formData = event.detail;
+						setTempMarkerOnClick();
 					});
 					return div;
 				}
 				toolbar.addTo(map);
+
+				setTempMarkerOnClick(map);
 			} else {
 				console.error('Map container not found');
 			}
-
-			setTempMarkerOnClick(map);
 		});
 	});
 
