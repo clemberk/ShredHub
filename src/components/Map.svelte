@@ -7,6 +7,23 @@
 	let markers = [];
 	let tempMarker
 
+
+
+	function getRemoveMarkerButtonDiv(marker) {
+		const div = document.createElement("div");
+
+    	const button = document.createElement("button");
+    	button.innerHTML = "Remove Marker";
+
+		button.onclick = function() {
+				map.removeLayer(marker)
+				markerIndex = markers.indexOf(marker);
+				markers.pop(marker)
+			}
+		
+			return button
+		}
+
 	function getApplyMarkerButtonDiv() {
 		const div = document.createElement("div");
 
@@ -18,6 +35,8 @@
 				const newMarker = L.marker(tempMarker.getLatLng()).addTo(map)
 				.bindPopup(`Marker at ${tempMarker.getLatLng().lat}, ${tempMarker.getLatLng().lng}`)
 				.openPopup();
+				newMarker.bindPopup(getRemoveMarkerButtonDiv(newMarker))
+
 				markers.push(newMarker);
 				map.removeLayer(tempMarker);
 				tempMarker = null;
