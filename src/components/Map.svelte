@@ -53,7 +53,7 @@
 <svelte:window on:resize={resizeMap} />
 
 <!-- <div id="map" style="width: 1680px; height: 900px"/> -->
-<div id="map" style="width: 100%; height: 100%; z-index:0"/>
+<div id="map" style="width: 100%; height: 100%; z-index:-5"/>
 
 <link
 	rel="stylesheet"

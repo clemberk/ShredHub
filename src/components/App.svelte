@@ -13,7 +13,7 @@
 <style>
 	.map-wrapper {
 		z-index: 0;
-		height: 93%;
+		height: 100%;
 		flex-basis: 0;
 		display: block;
 		flex-grow: 1;
