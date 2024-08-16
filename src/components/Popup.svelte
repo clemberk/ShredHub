@@ -1,6 +1,6 @@
 <script>
-    export let isOpen = false;
     export let onClose;
+    export let onSubmit;
   
     let title = '';
     let description = '';
@@ -16,33 +16,10 @@
     const handleSubmit = (event) => {
       event.preventDefault();
       // Handle form submission logic here
-      console.log({ title, description, image });
-      onClose();
+      const formData = {title, description, image};
+      onSubmit(formData);
     };
   </script>
-  
-  {#if isOpen}
-    <div class="overlay" on:click={onClose}></div>
-    <div class="popup">
-      <h2>Submit New Spot</h2>
-      <form on:submit={handleSubmit}>
-        <div>
-          <label for="title">Title:</label>
-          <input type="text" id="title" bind:value={title} required />
-        </div>
-        <div>
-          <label for="description">Description:</label>
-          <textarea id="description" bind:value={description} required></textarea>
-        </div>
-        <div>
-          <label for="image">Image:</label>
-          <input type="file" id="image" accept="image/*" on:change={handleFileChange} required />
-        </div>
-        <button type="submit">Submit</button>
-        <button type="button" on:click={onClose}>Close</button>
-      </form>
-    </div>
-  {/if}
   
   <style>
     .popup {
@@ -67,3 +44,26 @@
       z-index: 999;
     }
   </style>
+  
+    <div class="overlay" on:click={onClose}></div>
+    <div class="popup">
+      <h2>Submit New Spot</h2>
+      <form on:submit={handleSubmit}>
+        <div>
+          <label for="title">Title:</label>
+          <input type="text" id="title" bind:value={title} required />
+        </div>
+        <div>
+          <label for="description">Description:</label>
+          <textarea id="description" bind:value={description} required></textarea>
+        </div>
+        <div>
+          <label for="image">Image:</label>
+          <input type="file" id="image" accept="image/*" on:change={handleFileChange} required />
+        </div>
+        <button type="submit">Place Marker</button>
+        <button type="button" on:click={onClose}>Close</button>
+      </form>
+    </div>
+
+  
