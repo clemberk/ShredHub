@@ -1,6 +1,6 @@
 <script>
-    export let isOpen = false;
     export let onClose;
+    export let onSubmit;
   
     let title = '';
     let description = '';
@@ -16,8 +16,8 @@
     const handleSubmit = (event) => {
       event.preventDefault();
       // Handle form submission logic here
-      console.log({ title, description, image });
-      onClose();
+      const formData = {title, description, image};
+      onSubmit(formData);
     };
   </script>
   
@@ -45,7 +45,6 @@
     }
   </style>
   
-  {#if isOpen}
     <div class="overlay" on:click={onClose}></div>
     <div class="popup">
       <h2>Submit New Spot</h2>
@@ -62,9 +61,9 @@
           <label for="image">Image:</label>
           <input type="file" id="image" accept="image/*" on:change={handleFileChange} required />
         </div>
-        <button type="submit">Submit</button>
+        <button type="submit">Place Marker</button>
         <button type="button" on:click={onClose}>Close</button>
       </form>
     </div>
-  {/if}
+
   
