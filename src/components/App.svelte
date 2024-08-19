@@ -7,7 +7,6 @@
 	<div class="map-wrapper">
 		<Map />
 	</div>
-	<BottomAppBar />
 </div>
 
 <style>
