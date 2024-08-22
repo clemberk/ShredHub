@@ -111,17 +111,17 @@
 			<img src={Logo} alt="ShredHub">
 		</div>
 		<div id="add-button" class="map-overlay">
-			<Fab color="primary" on:click={() => showPopup = !showPopup} >
+			<Fab on:click={() => showPopup = !showPopup} >
 				<Icon class="material-icons">add</Icon>
 			</Fab>
 		</div>
 		<div id="list-button" class="map-overlay">
-			<Fab color="primary" on:click={() => {}} >
+			<Fab on:click={() => {}} >
 				<Icon class="material-icons">list</Icon>
 			</Fab>
 		</div>
 		<div id="search-button" class="map-overlay">
-			<Fab color="primary" on:click={() => {}} >
+			<Fab on:click={() => {}} >
 				<Icon class="material-icons">search</Icon>
 			</Fab>
 		</div>
@@ -164,20 +164,29 @@
 
 	#add-button {
 		position: absolute;
-		bottom: 10%;
+		bottom: 5%;
 		left: 50%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
 	}
 
 	#list-button {
 		position: absolute;
 		bottom: 5%;
 		left: 40%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
 	}
 
 	#search-button {
 		position: absolute;
 		bottom: 5%;
 		left: 60%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
 	}
 
 	#map :global(.marker-text) {
