@@ -6,6 +6,7 @@
 	import Popup from './Popup.svelte';
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
+	import { popup } from 'leaflet';
 	
 
 	let map : L.Map;
@@ -27,6 +28,7 @@
 	}
 
 	function setTempMarkerOnClick() {
+		console.log("Trying to Place Marker");
 		if (map && formData) {
 			map.on('click', function(e) {
 				setTempMarker(e.latlng);
@@ -97,8 +99,12 @@
   	};
 
     const handleSubmit = (data) => {
+		formData = data;
         dispatch("formSubmitted", data);
         togglePopup();
+		map.on('click', function(e) {
+			setTempMarker(e.latlng);
+		})
     }
 
 </script>
