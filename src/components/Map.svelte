@@ -1,9 +1,11 @@
 <script lang="ts">
 
 	import type { FormData } from '../types/FormData';
-	import Logo from '../assets/shredhub_logo.png';
+	import Logo from '$lib/assets/shredhub_logo.png';
 	import { onMount } from 'svelte';
-	import Toolbar from './Toolbar.svelte';
+	import Popup from './Popup.svelte';
+	import Fab, { Icon } from '@smui/icon-button';
+	import { createEventDispatcher } from 'svelte';
 	
 
 	let map : L.Map;
@@ -72,23 +74,6 @@
 					maxZoom: 40
 				}).addTo(map);
 
-				// Add toolbar to the map canvas
-				let toolbar = L.control({ position: 'topright' });
-				let toolbarComponent;
-				toolbar.onAdd = () => {
-					let div = L.DomUtil.create('div');
-					toolbarComponent = new Toolbar({
-						target: div,
-						props: {}
-					});
-					toolbarComponent.$on('formSubmitted', (event) => {
-						formData = event.detail;
-						setTempMarkerOnClick();
-					});
-					return div;
-				}
-				toolbar.addTo(map);
-
 				setTempMarkerOnClick();
 			} else {
 				console.error('Map container not found');
@@ -102,15 +87,47 @@
 		}
 	}
 
+	const dispatch = createEventDispatcher();
+
+    let showPopup = false;
+
+  	const togglePopup = () => {
+        showPopup = !showPopup;
+        //dispatch('togglePopup', showPopup);
+  	};
+
+    const handleSubmit = (data) => {
+        dispatch("formSubmitted", data);
+        togglePopup();
+    }
+
 </script>
 
 <svelte:window on:resize={resizeMap} />
 
 <div class="map-container">
 	<div id="map" class="map"></div>
-		<div class="map-overlay">
+		<div id="logo" class="map-overlay">
 			<img src={Logo} alt="ShredHub">
 		</div>
+		<div id="add-button" class="map-overlay">
+			<Fab on:click={() => showPopup = !showPopup} >
+				<Icon class="material-icons">add</Icon>
+			</Fab>
+		</div>
+		<div id="list-button" class="map-overlay">
+			<Fab on:click={() => {}} >
+				<Icon class="material-icons">list</Icon>
+			</Fab>
+		</div>
+		<div id="search-button" class="map-overlay">
+			<Fab on:click={() => {}} >
+				<Icon class="material-icons">search</Icon>
+			</Fab>
+		</div>
+		{#if showPopup}
+    	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
+		{/if}
 	</div>
 <div id="map"/>
 
@@ -134,13 +151,43 @@
 	}
 
 	.map-overlay {
-    position: absolute;
-    top: 5%;
-    left: 50%;
-	transform: translate(-50%, -50%);
-    color: black;
-    z-index: 1000; /* Hohe Z-Index, damit es über der Karte liegt */
-  }
+		position: absolute;
+		transform: translate(-50%, -50%);
+		z-index: 1000; /* Hohe Z-Index, damit es über der Karte liegt */
+  	}
+
+	#logo {
+		top: 5%;
+    	left: 50%;
+		color: black;
+	}
+
+	#add-button {
+		position: absolute;
+		bottom: 5%;
+		left: 50%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
+	}
+
+	#list-button {
+		position: absolute;
+		bottom: 5%;
+		left: 40%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
+	}
+
+	#search-button {
+		position: absolute;
+		bottom: 5%;
+		left: 60%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
+	}
 
 	#map :global(.marker-text) {
 		text-align: center;
