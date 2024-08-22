@@ -6,6 +6,7 @@
 	import Popup from './Popup.svelte';
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
+	import SpotList from './SpotList.svelte';
 	
 
 	let map : L.Map;
@@ -90,11 +91,16 @@
 	const dispatch = createEventDispatcher();
 
     let showPopup = false;
+	let showSpotList = false;
 
   	const togglePopup = () => {
         showPopup = !showPopup;
         //dispatch('togglePopup', showPopup);
   	};
+
+	const toggleSpotList = () => {
+		showSpotList = !showSpotList;
+	}
 
     const handleSubmit = (data) => {
         dispatch("formSubmitted", data);
@@ -111,12 +117,12 @@
 			<img src={Logo} alt="ShredHub">
 		</div>
 		<div id="add-button" class="map-overlay">
-			<Fab on:click={() => showPopup = !showPopup} >
+			<Fab on:click={() => togglePopup()} >
 				<Icon class="material-icons">add</Icon>
 			</Fab>
 		</div>
 		<div id="list-button" class="map-overlay">
-			<Fab on:click={() => {}} >
+			<Fab on:click={() => toggleSpotList()} >
 				<Icon class="material-icons">list</Icon>
 			</Fab>
 		</div>
@@ -127,6 +133,9 @@
 		</div>
 		{#if showPopup}
     	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
+		{/if}
+		{#if showSpotList}
+		<SpotList onClose={toggleSpotList} />
 		{/if}
 	</div>
 <div id="map"/>

@@ -41,6 +41,7 @@
 	"type": "module",
 	"dependencies": {
 		"@supabase/supabase-js": "^2.45.1",
+		"dotenv": "^16.4.5",
 		"leaflet": "^1.9.4"
 	}
 }
