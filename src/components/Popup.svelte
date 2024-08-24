@@ -64,7 +64,7 @@
           <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isRainproof" value="rainproof">
           <label class="pl-2" for="isRainproof"> Der Spot ist Regengeschützt </label><br>
           <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isPark" value="park">
-          <label class="pl-2" for="isPark"> Der Spot ist ein Park </label><br>
+          <label class="pl-2" for="isPark"> Der Spot ist ein offizieller Skatepark </label><br>
         </div>
         <hr class="p-2">
         <div>
