@@ -1,5 +1,4 @@
 <script>
-	import BottomAppBar from './BottomAppBar.svelte';
 	import Map from './Map.svelte';
 </script>
 

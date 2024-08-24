@@ -7,7 +7,6 @@
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
-	import { popup } from 'leaflet';
 	
 
 	let map : L.Map;
