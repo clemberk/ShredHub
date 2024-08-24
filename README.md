@@ -36,3 +36,32 @@ npm run build
 You can preview the production build with `npm run preview`.
 
 > To deploy your app, you may need to install an [adapter](https://kit.svelte.dev/docs/adapters) for your target environment.
+
+
+## Getting the Backend (Supabase) running
+
+1. Clone the Supabase repository: 
+```bash
+git clone --depth 1 https://github.com/supabase/supabase
+```
+2. Go into the docker directory
+```bash
+cd supabase/docker
+```
+3. Create a local .env file (copy the .env.example into the env file)
+```bash
+cp .env.example .env
+```
+You can change the DASHBOARD_USERNAME and DASHBOARD_PASSWORD (login of the supabase dashboard)
+5. Fill the SQL Script with the setup SQL file located in the ShredHub Repository
+4. Pull all the docker images
+```bash
+docker compose pull
+```
+6. Start the docker container in detached mode
+```bash
+docker compose up -d
+```
+7. Access the Dashboard at http://localhost:8000
+8. login with the credentials you set in the .env
+9. Add the ANON_KEY from the .env file to the ShredHub .env file
