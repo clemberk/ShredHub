@@ -63,3 +63,5 @@ docker compose pull
 docker compose up -d
 ```
 7. Access the Dashboard at http://localhost:8000
+8. login with the credentials you set in the .env
+9. Add the ANON_KEY from the .env file to the ShredHub .env file
