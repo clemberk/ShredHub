@@ -53,7 +53,9 @@ cd supabase/docker
 cp .env.example .env
 ```
 You can change the DASHBOARD_USERNAME and DASHBOARD_PASSWORD (login of the supabase dashboard)
+
 5. Fill the SQL Script with the setup SQL file located in the ShredHub Repository
+
 4. Pull all the docker images
 ```bash
 docker compose pull
