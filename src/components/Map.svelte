@@ -2,6 +2,7 @@
 
 	import type { FormData } from '../types/FormData';
 	import Logo from '$lib/assets/shredhub_logo.png';
+	import Logo2 from './Logo.svelte'
 	import { onMount } from 'svelte';
 	import Popup from './Popup.svelte';
 	import Fab, { Icon } from '@smui/icon-button';
@@ -14,6 +15,7 @@
 	let markers: L.Marker[] = [];
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
+	let showSearchBar = false;
 
 	async function importLeaflet() {
 		L = await import('leaflet');
@@ -118,9 +120,6 @@
 
 <div class="map-container">
 	<div id="map" class="map"></div>
-		<div id="logo" class="map-overlay">
-			<img src={Logo} alt="ShredHub">
-		</div>
 		<div id="add-button" class="map-overlay">
 			<Fab on:click={() => togglePopup()} >
 				<Icon class="material-icons">add</Icon>
@@ -132,9 +131,12 @@
 			</Fab>
 		</div>
 		<div id="search-button" class="map-overlay">
-			<Fab on:click={() => {}} >
+			<Fab on:click={() => showSearchBar = !showSearchBar}>
 				<Icon class="material-icons">search</Icon>
 			</Fab>
+		</div>
+		<div id="logo-container" class="map-overlay">
+			<Logo2 bind:showSearchBar = {showSearchBar} />
 		</div>
 		{#if showPopup}
     	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
@@ -144,6 +146,9 @@
 		{/if}
 	</div>
 <div id="map"/>
+
+
+
 
 <link
 	rel="stylesheet"
@@ -167,11 +172,19 @@
 	.map-overlay {
 		position: absolute;
 		transform: translate(-50%, -50%);
-		z-index: 1000; /* Hohe Z-Index, damit es über der Karte liegt */
+		z-index: 1000;
   	}
 
+	#logo-container {
+		position: absolute;
+		top: 10px;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 1001;
+	}
+
 	#logo {
-		top: 5%;
+		top: 1%;
     	left: 50%;
 		color: black;
 	}
