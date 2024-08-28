@@ -10,8 +10,6 @@ build:
   script:
     - echo SUPABASE_KEY=$SUPABASE_KEY >> .env
     - echo SUPABASE_URL=$SUPABASE_URL >> .env
-    - echo $SUPABASE_KEY
-    - echo $SUPABASE_URL
     - npm install
     - npm run build
   cache:
