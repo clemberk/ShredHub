@@ -1,9 +1,11 @@
 <script>
     import Fab, { Icon } from '@smui/icon-button';
+    import { searchTerm } from '../store';
+
     export let showSearchBar = false;
 
-    const handleSearch = (event) => {
-
+    const handleSearchInput = (event) => {
+        searchTerm.set(event.target.value);
     }
 </script>
   
@@ -55,8 +57,8 @@
     <div id="logo">ShredHub</div>
     {#if showSearchBar}
       <div class="search-bar">
-        <form on:submit={handleSearch} class="flex items-center">
-          <input class="search-bar-input flex-1" type="text" placeholder="Suche..."/>
+        <form on:submit|preventDefault class="flex items-center">
+          <input class="search-bar-input flex-1" type="text" placeholder="Suche..." on:input={handleSearchInput}/>
           <div id="search-button" class="map-overlay flex items-center">
             <Fab type="submit" class="inline-block">
               <Icon class="material-icons inline-block">search</Icon>
