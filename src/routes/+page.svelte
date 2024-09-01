@@ -30,7 +30,6 @@
 	
 </script>
 <App />
-
 <style>
 
 </style>

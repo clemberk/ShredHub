@@ -43,20 +43,47 @@
     	const button = document.createElement("button");
     	button.innerHTML = "Apply Marker";
 
-		button.onclick = function() {
+		button.onclick = async function() {
 			const newMarker = L.marker(tempMarker?.getLatLng()).addTo(map).bindPopup(
 				`
 				<strong>${formData?.title}</strong><br>
 				${formData?.description}<br>
 				<img src="" alt="Bild-Platzhalter" style="width: 100px; height: auto;">
-				`
-			)
-
-				markers.push(newMarker);
-				if (tempMarker) map.removeLayer(tempMarker);
-				tempMarker = null;
-				formData = null;
-				map.off('click');
+				`)
+				let formImageData = new FormData();
+				formImageData.append('image', formData?.image as Blob);
+				const imageResponse = await fetch('/api/images', {
+					method: 'POST',
+					body: formImageData,
+				});
+				const result = await imageResponse.json();
+				let response = await fetch('/api/spots', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+					},
+					body: JSON.stringify({
+						name: formData?.title,
+						description: formData?.description,
+						rainprotected: formData?.isRainproof,
+						parkorstreet: formData?.isPark,
+						raiting: 3.0,
+						imagelink: result.filePath,
+						lat: tempMarker?.getLatLng().lat,
+						lng: tempMarker?.getLatLng().lng,
+						obstacles: formData?.obstacles
+					}),
+				}
+				);
+				if (response.ok) {
+					markers.push(newMarker);
+					if (tempMarker) map.removeLayer(tempMarker);
+					tempMarker = null;
+					formData = null;
+					map.off('click');
+				} else {
+					console.error('Failed to add spot');
+				}
 			}
 
     	div.appendChild(button);

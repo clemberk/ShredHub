@@ -15,13 +15,25 @@
         image = file;
       }
     };
+
+    const handleChange = (event) => {
+      const { target } = event;
+      const { id, checked } = target;
+      if (id === 'isRainproof') {
+        isRainproof = checked;
+      } else if (id === 'isPark') {
+        isPark = checked;
+      }
+    };
   
     const handleSubmit = (event) => {
       event.preventDefault();
       // Handle form submission logic here
-      const formData = {title, description, image};
-      onSubmit(formData);
-    };
+      obstacles = Array.from(event.target.querySelectorAll('input[type="checkbox"]:checked')).map((checkbox) => checkbox.value);
+        const formData = {title, description, image, isRainproof, isPark, obstacles};
+        onSubmit(formData); 
+      };
+
   </script>
   
   <style>
@@ -51,7 +63,7 @@
     <div class="overlay" on:click={onClose}></div>
     <div class="popup">
       <h2 class="text-2xl text-center font-bold">Submit New Spot</h2>
-      <form on:submit={handleSubmit}>
+      <form method="post" action="uploadForm" enctype="multipart/form-data" on:submit={handleSubmit}>
         <div class="p-2">
           <label class="block mb-2 text-sm font-medium" for="title">Title:</label>
           <input class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" type="text" id="title" bind:value={title} required />
@@ -61,9 +73,9 @@
           <textarea class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" id="description" bind:value={description} required></textarea>
         </div>
         <div class="p-2">
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isRainproof" value="rainproof">
+          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isRainproof" bind:value={isRainproof} on:change={handleChange} >
           <label class="pl-2" for="isRainproof"> Der Spot ist Regengeschützt </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isPark" value="park">
+          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isPark" bind:value={isPark} on:change={handleChange}>
           <label class="pl-2" for="isPark"> Der Spot ist ein offizieller Skatepark </label><br>
         </div>
         <hr class="p-2">
@@ -105,7 +117,7 @@
           <h4 class="text-xl">Images:</h4>
         </div>
         <div class="p-2">
-          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" accept="image/*" on:change={handleFileChange} required />
+          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" on:change={handleFileChange} required />
         </div>
         <div class="pt-2 pl-2 grid grid-cols-2 content-center">
           <button class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700" type="submit">Place Marker</button>
