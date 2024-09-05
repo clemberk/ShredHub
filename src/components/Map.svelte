@@ -1,14 +1,15 @@
 <script lang="ts">
 
 	import type { FormData } from '../types/FormData';
-	import Logo from '$lib/assets/shredhub_logo.png';
-	import Logo2 from './Logo.svelte'
+	import Logo from './Logo.svelte'
 	import { onMount } from 'svelte';
 	import Popup from './Popup.svelte';
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
-	
+	import { searchTerm } from '../store';
+	import { derived } from 'svelte/store';
+	import MarkerPopup from './MarkerPopup.svelte';
 
 	let map : L.Map;
 	let L: any;
@@ -16,6 +17,67 @@
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
 	let showSearchBar = false;
+	let spots = []
+
+	const filteredSpotsStore = derived(
+    [searchTerm],
+    ([$searchTerm]) => {
+      if($searchTerm.trim() === "") {
+        return spots;
+      }
+      return spots.filter(spot =>
+        spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
+        spot.description.toLowerCase().includes($searchTerm.toLowerCase())
+      ); 
+	});
+
+	function setTempMarkerOnClick() {
+		console.log("Trying to Place Marker");
+		if (map && formData) {
+			map.on('click', function(e) {
+				setTempMarker(e.latlng);
+			});
+		}
+	}
+
+	function createMarkerFromSpots(spots) {
+		markers.forEach(marker => map.removeLayer(marker));
+		markers = []
+		console.log(spots.length)
+
+		console.log(spots.length);
+		spots.forEach(spot => {
+			const spotLat = parseFloat(spot.latitude);
+			const spotLon = parseFloat(spot.longitude)
+
+			if(!isNaN(spotLat) && !isNaN(spotLon)) {
+				let spotMarker = L.marker([spotLat, spotLon]);
+				markers.push(spotMarker);
+				spotMarker.addTo(map).bindPopup();
+
+				const popupContent = createMarkerPopupContent(spot);
+			
+				spotMarker.bindPopup(popupContent);
+
+				
+				console.log("Marker hinzugefügt");
+
+			} else {
+                console.warn(`Invalid coordinates for spot:`, spot);
+            }
+		});
+	}
+
+	function createMarkerPopupContent(spot) {
+		const div = document.createElement('div');
+
+		const popupComponent = new MarkerPopup({
+			target: div,
+			props: {spot}
+		})
+
+		return div;
+	}
 
 	async function importLeaflet() {
 		L = await import('leaflet');
@@ -27,15 +89,6 @@
 		}
 		tempMarker = L.marker(latlng, { draggable: true }).addTo(map).bindPopup(getApplyMarkerButtonDiv()).openPopup();
 
-	}
-
-	function setTempMarkerOnClick() {
-		console.log("Trying to Place Marker");
-		if (map && formData) {
-			map.on('click', function(e) {
-				setTempMarker(e.latlng);
-			});
-		}
 	}
 
 	function getApplyMarkerButtonDiv() {
@@ -77,13 +130,25 @@
 					subdomains: 'abcd',
 					maxZoom: 40
 				}).addTo(map);
-
-				setTempMarkerOnClick();
 			} else {
 				console.error('Map container not found');
 			}
 		});
+
+		try {
+            spots = await fetch('/api/spots').then(res => res.json());
+
+            if (L && map) {
+                createMarkerFromSpots(spots);
+            } else {
+                console.error('Leaflet or map not initialized');
+            }
+        } catch (error) {
+            console.error('Error fetching spots:', error);
+        }
 	});
+
+	$: createMarkerFromSpots($filteredSpotsStore);
 
 	function resizeMap() {
 		if (map) {
@@ -112,7 +177,7 @@
 		map.on('click', function(e) {
 			setTempMarker(e.latlng);
 		})
-    }
+	}
 
 </script>
 
@@ -136,7 +201,7 @@
 			</Fab>
 		</div>
 		<div id="logo-container" class="map-overlay">
-			<Logo2 bind:showSearchBar = {showSearchBar} />
+			<Logo bind:showSearchBar = {showSearchBar} />
 		</div>
 		{#if showPopup}
     	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
