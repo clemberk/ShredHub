@@ -8,8 +8,10 @@
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
 	import { searchTerm } from '../store';
+	import { filters } from '../store';
 	import { derived } from 'svelte/store';
 	import MarkerPopup from './MarkerPopup.svelte';
+	import FilterMenu from './FilterMenu.svelte';
 
 	let map : L.Map;
 	let L: any;
@@ -20,16 +22,38 @@
 	let spots = []
 
 	const filteredSpotsStore = derived(
-    [searchTerm],
-    ([$searchTerm]) => {
-      if($searchTerm.trim() === "") {
-        return spots;
-      }
-      return spots.filter(spot =>
-        spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
-        spot.description.toLowerCase().includes($searchTerm.toLowerCase())
-      ); 
-	});
+		[searchTerm, filters],
+		([$searchTerm, $filters]) => {
+			let filteredSpots = spots;
+			if($searchTerm.trim() != "") {
+				filteredSpots = spots.filter(spot => 
+					spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
+					spot.description.toLowerCase().includes($searchTerm.toLowerCase())
+				);
+			}
+
+			// Filtern der Spots basierend auf den Filtern
+			filteredSpots = filteredSpots.filter(spot => {
+				// Überprüfen, ob der Spot regengeschützt oder ein Park ist
+				if ($filters.isRainproof && !spot.rainprotected) return false;
+				if ($filters.isPark && !spot.parkorstreet) return false;
+
+				// Überprüfen der Hindernisse
+				const selectedObstacles = Object.keys($filters.obstacles).filter(key => $filters.obstacles[key]);
+				if (selectedObstacles.length > 0) {
+					for (const obstacle of selectedObstacles) {
+						if (!spot.obstacles.includes(obstacle)) {
+							return false;
+						}
+					}
+				}
+
+				return true;
+			});
+
+			return filteredSpots;
+		}
+	);
 
 	function setTempMarkerOnClick() {
 		console.log("Trying to Place Marker");
@@ -91,6 +115,7 @@
 
 	}
 
+	//TODO: Wenn ein neuer Spot hinzugefügt wird, dann wird das richtige Popup noch nicht angezeigt
 	function getApplyMarkerButtonDiv() {
 		const div = document.createElement("div");
     	const button = document.createElement("button");
@@ -187,11 +212,16 @@
 
     let showPopup = false;
 	let showSpotList = false;
+	let showFilterMenu = false;
 
   	const togglePopup = () => {
         showPopup = !showPopup;
         //dispatch('togglePopup', showPopup);
   	};
+
+	const toggleFilterMenu = () => {
+		showFilterMenu = !showFilterMenu;
+	};
 
 	const toggleSpotList = () => {
 		showSpotList = !showSpotList;
@@ -212,6 +242,11 @@
 
 <div class="map-container">
 	<div id="map" class="map"></div>
+		<div id="filter-button" class="map-overlay">
+			<Fab on:click={() => toggleFilterMenu()}>
+				<Icon class="material-icons">filter_alt</Icon>
+			</Fab>
+		</div>
 		<div id="add-button" class="map-overlay">
 			<Fab on:click={() => togglePopup()} >
 				<Icon class="material-icons">add</Icon>
@@ -235,6 +270,9 @@
 		{/if}
 		{#if showSpotList}
 		<SpotList onClose={toggleSpotList} />
+		{/if}
+		{#if showFilterMenu}
+		<FilterMenu/>
 		{/if}
 	</div>
 <div id="map"/>
@@ -281,10 +319,19 @@
 		color: black;
 	}
 
+	#filter-button {
+		position: absolute;
+		bottom: 5%;
+		left: 35%;
+		background-color: black;
+		color: white;
+		border-radius: 66%;
+	}
+
 	#add-button {
 		position: absolute;
 		bottom: 5%;
-		left: 50%;
+		left: 55%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
@@ -293,7 +340,7 @@
 	#list-button {
 		position: absolute;
 		bottom: 5%;
-		left: 40%;
+		left: 45%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
@@ -302,7 +349,7 @@
 	#search-button {
 		position: absolute;
 		bottom: 5%;
-		left: 60%;
+		left: 65%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;

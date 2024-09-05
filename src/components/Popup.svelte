@@ -60,7 +60,7 @@
     }
   </style>
   
-    <div class="overlay" on:click={onClose}></div>
+
     <div class="popup">
       <h2 class="text-2xl text-center font-bold">Submit New Spot</h2>
       <form method="post" action="uploadForm" enctype="multipart/form-data" on:submit={handleSubmit}>
