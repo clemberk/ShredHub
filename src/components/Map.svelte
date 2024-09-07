@@ -20,6 +20,11 @@
 	let formData: FormData | null = null;
 	let showSearchBar = false;
 	let spots = []
+	let showPopup = false;
+	let showSpotList = false;
+	let showFilterMenu = false;
+
+	const dispatch = createEventDispatcher();
 
 	const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -52,6 +57,30 @@
 		}
 	);
 
+	async function importLeaflet() {
+		L = await import('leaflet');
+	}
+
+	onMount(async () => {
+		await importLeaflet();
+		requestAnimationFrame(() => {
+			// initialize the map
+			const mapContainer = document.getElementById('map');
+			if (mapContainer) {
+				map = L.map(mapContainer).setView([51.3397, 12.3731], 14.5);
+				L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+					attribution: `&copy;<a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>,
+									&copy;<a href="https://carto.com/attributions" target="_blank">CARTO</a>`,
+					subdomains: 'abcd',
+					maxZoom: 40
+				}).addTo(map);
+			} else {
+				console.error('Map container not found');
+			}
+		});
+		updateMarkers();
+	});
+
 	function createMarkerFromSpots(spots) {
 		markers.forEach(marker => map.removeLayer(marker));
 		markers = []
@@ -66,11 +95,7 @@
 				spotMarker.addTo(map).bindPopup();
 
 				const popupContent = createMarkerPopupContent(spot);
-			
 				spotMarker.bindPopup(popupContent);
-
-				
-				console.log("Marker hinzugefügt");
 
 			} else {
                 console.warn(`Invalid coordinates for spot:`, spot);
@@ -89,10 +114,6 @@
 		return div;
 	}
 
-	async function importLeaflet() {
-		L = await import('leaflet');
-	}
-
 	function setTempMarker(latlng: L.LatLng) {
 		if (tempMarker) {
 			map.removeLayer(tempMarker);
@@ -100,7 +121,6 @@
 		tempMarker = L.marker(latlng, { draggable: true }).addTo(map).bindPopup(getApplyMarkerButtonDiv()).openPopup();
 	}
 
-	//TODO: Wenn ein neuer Spot hinzugefügt wird, dann wird das richtige Popup noch nicht angezeigt
 	function getApplyMarkerButtonDiv() {
 		const div = document.createElement("div");
     	const button = document.createElement("button");
@@ -154,28 +174,6 @@
 		updateMarkers();
 	}
 
-	onMount(async () => {
-		await importLeaflet();
-		requestAnimationFrame(() => {
-			// initialize the map
-			const mapContainer = document.getElementById('map');
-			if (mapContainer) {
-				map = L.map(mapContainer).setView([51.3397, 12.3731], 14.5);
-				L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-					attribution: `&copy;<a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>,
-									&copy;<a href="https://carto.com/attributions" target="_blank">CARTO</a>`,
-					subdomains: 'abcd',
-					maxZoom: 40
-				}).addTo(map);
-			} else {
-				console.error('Map container not found');
-			}
-		});
-
-		updateMarkers();
-		
-	});
-
 	async function updateMarkers() {
 		try {
             spots = await fetch('/api/spots').then(res => res.json());
@@ -197,12 +195,6 @@
 			map.invalidateSize();
 		}
 	}
-
-	const dispatch = createEventDispatcher();
-
-    let showPopup = false;
-	let showSpotList = false;
-	let showFilterMenu = false;
 
   	const togglePopup = () => {
         showPopup = !showPopup;
