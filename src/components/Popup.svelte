@@ -40,8 +40,8 @@
     .popup {
       position: fixed;
       top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
+      left: 100%;
+      transform: translate(-100%, -50%);
       background: white;
       padding: 2rem;
       border: 1px solid #ccc;
@@ -49,19 +49,21 @@
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
       z-index: 1000;
     }
-    .overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.5);
-      z-index: 999;
+
+    .close-button {
+      position: absolute;
+      top: 3px;
+      right: 10px;
+      font-size: 24px;
+      cursor: pointer;
+      color: black;
+      z-index: 1001;
     }
   </style>
   
 
     <div class="popup">
+      <div class="close-button" on:click={onClose}>&times;</div>
       <h2 class="text-2xl text-center font-bold">Submit New Spot</h2>
       <form method="post" action="uploadForm" enctype="multipart/form-data" on:submit={handleSubmit}>
         <div class="p-2">
@@ -120,8 +122,8 @@
           <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" on:change={handleFileChange} required />
         </div>
         <div class="pt-2 pl-2 grid grid-cols-2 content-center">
-          <button class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700" type="submit">Place Marker</button>
-          <button class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700" type="button" on:click={onClose}>Close</button>
+          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="submit">Place Marker</button>
+          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Close</button>
         </div>  
       </form>
     </div>

@@ -1,6 +1,7 @@
 <script>
   import {onMount} from 'svelte';
   import { searchTerm } from '../store';
+  import { filters } from '../store';
   import { derived } from 'svelte/store';
 
   export let onClose;
@@ -9,17 +10,35 @@
   let filteredSpots = [];
 
   const filteredSpotsStore = derived(
-    [searchTerm],
-    ([$searchTerm]) => {
-      if($searchTerm.trim() === "") {
-        return spots;
-      }
-      return spots.filter(spot =>
-        spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
-        spot.description.toLowerCase().includes($searchTerm.toLowerCase())
-      );
-    }
-  );
+		[searchTerm, filters],
+		([$searchTerm, $filters]) => {
+			filteredSpots = spots;
+			if($searchTerm.trim() != "") {
+				filteredSpots = spots.filter(spot => 
+					spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
+					spot.description.toLowerCase().includes($searchTerm.toLowerCase())
+				);
+			}
+
+			filteredSpots = filteredSpots.filter(spot => {
+				if ($filters.isRainproof && !spot.rainprotected) return false;
+				if ($filters.isPark && !spot.parkorstreet) return false;
+
+				const selectedObstacles = Object.keys($filters.obstacles).filter(key => $filters.obstacles[key]);
+				if (selectedObstacles.length > 0) {
+					for (const obstacle of selectedObstacles) {
+						if (!spot.obstacles.includes(obstacle)) {
+							return false;
+						}
+					}
+				}
+
+				return true;
+			});
+
+			return filteredSpots;
+		}
+	);
 
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
@@ -31,8 +50,8 @@
 
 </script>
 
-<div class="overlay h-1/2" on:click={onClose}></div>
 <div class="popup">
+  <div class="close-button" on:click={onClose}>&times;</div>
   <h2 class="text-2xl text-center font-bold mb-4">Spots</h2>
   {#if filteredSpots.length === 0}
       <div class="nospotsfounddiv">
@@ -60,27 +79,33 @@
           {/each}
       </div>
   {/if}
+  <div class="mt-2 pt-2 pl-2 grid content-center">
+    <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Close</button>
+  </div>
 </div>
 
 
 
 
-<style>
-.overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 999;
-}
 
+<style>
 .nospotsfounddiv {
   position: relative;
   display: flex;
   justify-content: center;
   top: 40%;
+  min-height: 82%;
+  max-height: 82%;
+}
+
+.close-button {
+  position: absolute;
+  top: 3px;
+  right: 10px;
+  font-size: 24px;
+  cursor: pointer;
+  color: black;
+  z-index: 1001;
 }
 
 .popup {
@@ -88,8 +113,8 @@
     top: 50%;
     left: 50%;
     height: 70%;
-    width: 80%;
-    max-width: 800px;
+    width: 60%;
+    max-width: 700px;
     transform: translate(-50%, -50%);
     background: white;
     padding: 2rem;
@@ -97,12 +122,12 @@
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
-    overflow-y: auto; /* Ermöglicht Scrollen innerhalb des Popups */
+    overflow-y: auto;
 }
 
 .spots-container {
-    max-height: 100%;
-    overflow-y: auto; /* Falls die Liste der Spots länger als das Popup ist */
+    max-height: 82%;
+    overflow-y: auto;
 }
 
 .spot-card {

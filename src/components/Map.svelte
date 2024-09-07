@@ -32,13 +32,10 @@
 				);
 			}
 
-			// Filtern der Spots basierend auf den Filtern
 			filteredSpots = filteredSpots.filter(spot => {
-				// Überprüfen, ob der Spot regengeschützt oder ein Park ist
 				if ($filters.isRainproof && !spot.rainprotected) return false;
 				if ($filters.isPark && !spot.parkorstreet) return false;
 
-				// Überprüfen der Hindernisse
 				const selectedObstacles = Object.keys($filters.obstacles).filter(key => $filters.obstacles[key]);
 				if (selectedObstacles.length > 0) {
 					for (const obstacle of selectedObstacles) {
@@ -272,7 +269,7 @@
 		<SpotList onClose={toggleSpotList} />
 		{/if}
 		{#if showFilterMenu}
-		<FilterMenu/>
+		<FilterMenu onClose={toggleFilterMenu}/>
 		{/if}
 	</div>
 <div id="map"/>
