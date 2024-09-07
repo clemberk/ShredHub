@@ -32,7 +32,7 @@
     const handleSubmit = (event) => {
       event.preventDefault();
       // Handle form submission logic here
-      obstacles = Array.from(event.target.querySelectorAll('input[type="checkbox"]:checked')).map((checkbox) => checkbox.value);
+      obstacles = Array.from(event.target.querySelectorAll('input.obstacle-checkbox:checked')).map((checkbox) => checkbox.value);
         const formData = {title, description, image, isRainproof, isPark, obstacles};
         onSubmit(formData); 
       };
@@ -91,7 +91,7 @@
         </div>
         <div class="p-2 columns-2">
           {#each Object.keys(get(filters).obstacles) as obstacle}
-            <input class="w-4 h-4 accent-gray-900" type="checkbox" id={obstacle} on:change={handleChange}>
+            <input class="w-4 h-4 accent-gray-900 obstacle-checkbox" type="checkbox" value={obstacle} id={obstacle} on:change={handleChange}>
             <label class="pl-2" for={obstacle}> {obstacle.charAt(0).toUpperCase() + obstacle.slice(1)} </label><br>
           {/each}
         </div>
