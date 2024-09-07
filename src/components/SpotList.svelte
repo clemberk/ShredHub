@@ -5,7 +5,6 @@
   import { derived } from 'svelte/store';
 
   export let onClose;
-
   export let spots = [];
   let filteredSpots = [];
 
@@ -40,6 +39,22 @@
 		}
 	);
 
+  function createObstacleString(currentSpot) {
+        let resultString = "";
+
+        for(let obstacleIndex = 0; obstacleIndex < currentSpot.obstacles.length; obstacleIndex++) {
+            let currentObstacle = currentSpot.obstacles[obstacleIndex].replace(/^\w/, (c) => c.toUpperCase());
+
+            resultString += currentObstacle;
+
+            if (obstacleIndex != currentSpot.obstacles.length - 1) {
+                resultString += ", "
+            }
+        }
+
+        return resultString;
+    }
+
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
     filteredSpotsStore.subscribe(value => { 
@@ -67,11 +82,11 @@
                   </div>
                   <div class="p-8">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
-                      <p class="mt-2 text-gray-500">{spot.description}</p>
+                      <p class="text-gray-500 text-xs">{spot.description}</p>
                       <div class="mt-4">
-                          <p class="text-sm text-gray-600">Koordinaten: {spot.latitude}, {spot.longitude}</p>
-                          <p class="text-sm text-gray-600">Bewertung: {spot.rating}</p>
-                          <p class="text-sm text-gray-600">Obstacles: {spot.obstacles}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten: </span> {spot.latitude}, {spot.longitude}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Bewertung: </span> {spot.rating}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Obstacles: </span> {createObstacleString(spot)}</p>
                       </div>
                   </div>
               </div>

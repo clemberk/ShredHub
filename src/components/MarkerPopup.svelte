@@ -1,17 +1,15 @@
 <script>
-	import { onMount } from "svelte";
-
     export let spot
 
-    function createObstacleString() {
+    function createObstacleString(currentSpot) {
         let resultString = "";
 
-        for(let obstacleIndex = 0; obstacleIndex < spot.obstacles.length; obstacleIndex++) {
-            let currentObstacle = spot.obstacles[obstacleIndex].replace(/^\w/, (c) => c.toUpperCase());
+        for(let obstacleIndex = 0; obstacleIndex < currentSpot.obstacles.length; obstacleIndex++) {
+            let currentObstacle = currentSpot.obstacles[obstacleIndex].replace(/^\w/, (c) => c.toUpperCase());
 
             resultString += currentObstacle;
 
-            if (obstacleIndex != spot.obstacles.length - 1) {
+            if (obstacleIndex != currentSpot.obstacles.length - 1) {
                 resultString += ", "
             }
         }
@@ -35,7 +33,7 @@
             <div class="mt-1">
                 <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten:</span> <br> {spot.latitude}, {spot.longitude}</p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Bewertung:</span> <br>{spot.rating}</p>
-                <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString()}</p>
+                <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
             </div>
         </div>
     </div>
