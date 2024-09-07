@@ -52,21 +52,10 @@
 		}
 	);
 
-	function setTempMarkerOnClick() {
-		console.log("Trying to Place Marker");
-		if (map && formData) {
-			map.on('click', function(e) {
-				setTempMarker(e.latlng);
-			});
-		}
-	}
-
 	function createMarkerFromSpots(spots) {
 		markers.forEach(marker => map.removeLayer(marker));
 		markers = []
-		console.log(spots.length)
 
-		console.log(spots.length);
 		spots.forEach(spot => {
 			const spotLat = parseFloat(spot.latitude);
 			const spotLon = parseFloat(spot.longitude)
@@ -109,7 +98,6 @@
 			map.removeLayer(tempMarker);
 		}
 		tempMarker = L.marker(latlng, { draggable: true }).addTo(map).bindPopup(getApplyMarkerButtonDiv()).openPopup();
-
 	}
 
 	//TODO: Wenn ein neuer Spot hinzugefügt wird, dann wird das richtige Popup noch nicht angezeigt
@@ -118,52 +106,52 @@
     	const button = document.createElement("button");
     	button.innerHTML = "Apply Marker";
 
-		button.onclick = async function() {
-			const newMarker = L.marker(tempMarker?.getLatLng()).addTo(map).bindPopup(
-				`
-				<strong>${formData?.title}</strong><br>
-				${formData?.description}<br>
-				<img src="" alt="Bild-Platzhalter" style="width: 100px; height: auto;">
-				`)
-				let formImageData = new FormData();
-				formImageData.append('image', formData?.image as Blob);
-				const imageResponse = await fetch('/api/images', {
-					method: 'POST',
-					body: formImageData,
-				});
-				const result = await imageResponse.json();
-				let response = await fetch('/api/spots', {
-					method: 'POST',
-					headers: {
-						'Content-Type': 'application/json',
-					},
-					body: JSON.stringify({
-						name: formData?.title,
-						description: formData?.description,
-						rainprotected: formData?.isRainproof,
-						parkorstreet: formData?.isPark,
-						raiting: 3.0,
-						imagelink: result.filePath,
-						lat: tempMarker?.getLatLng().lat,
-						lng: tempMarker?.getLatLng().lng,
-						obstacles: formData?.obstacles
-					}),
-				}
-				);
-				if (response.ok) {
-					markers.push(newMarker);
-					if (tempMarker) map.removeLayer(tempMarker);
-					tempMarker = null;
-					formData = null;
-					map.off('click');
-				} else {
-					console.error('Failed to add spot');
-				}
-			}
-
+		button.onclick = postNewSpot;
+			
     	div.appendChild(button);
-
+	
 		return div;
+	}
+
+	async function postNewSpot() {
+		let formImageData = new FormData();
+		formImageData.append('image', formData?.image as Blob);
+
+		const imageResponse = await fetch('/api/images', {
+			method: 'POST',
+			body: formImageData,
+		});
+
+		const result = await imageResponse.json();
+
+		let response = await fetch('/api/spots', {
+			method: 'POST',
+			headers: {
+				'Content-Type': 'application/json',
+			},
+			body: JSON.stringify({
+				name: formData?.title,
+				description: formData?.description,
+				rainprotected: formData?.isRainproof,
+				parkorstreet: formData?.isPark,
+				raiting: 3.0,
+				imagelink: result.filePath,
+				lat: tempMarker?.getLatLng().lat,
+				lng: tempMarker?.getLatLng().lng,
+				obstacles: formData?.obstacles
+			}),
+		});
+
+		if (response.ok) {
+			if (tempMarker) map.removeLayer(tempMarker);
+			tempMarker = null;
+			formData = null;
+			map.off('click');
+		} else {
+			console.error('Failed to add spot');
+		}
+
+		updateMarkers();
 	}
 
 	onMount(async () => {
@@ -184,6 +172,11 @@
 			}
 		});
 
+		updateMarkers();
+		
+	});
+
+	async function updateMarkers() {
 		try {
             spots = await fetch('/api/spots').then(res => res.json());
 
@@ -195,7 +188,7 @@
         } catch (error) {
             console.error('Error fetching spots:', error);
         }
-	});
+	}
 
 	$: createMarkerFromSpots($filteredSpotsStore);
 
@@ -213,7 +206,6 @@
 
   	const togglePopup = () => {
         showPopup = !showPopup;
-        //dispatch('togglePopup', showPopup);
   	};
 
 	const toggleFilterMenu = () => {
