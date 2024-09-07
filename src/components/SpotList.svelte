@@ -113,8 +113,8 @@
     top: 50%;
     left: 50%;
     height: 70%;
-    width: 60%;
-    max-width: 700px;
+    min-width: 48%;
+    max-width: 48%;
     transform: translate(-50%, -50%);
     background: white;
     padding: 2rem;

@@ -12,7 +12,11 @@
     }
 
     function handleChange(event) {
-        const { id, checked } = event.target;
+        let { id, checked } = event.target;
+
+        if (id.startsWith("filter-")) {
+            id = id.replace("filter-", "");
+        }
 
         if (id === 'isRainproof' || id === 'isPark') {
             filters.update(currentFilters => {
@@ -32,6 +36,8 @@
 <style>
 .popup {
     position: fixed;
+    min-width: 25%;
+    max-width: 25%;
     top: 50%;
     left: 0%;
     transform: translate(0%, -50%);
@@ -65,10 +71,10 @@
         <h4 class="text-xl">Eigenschaften:</h4>
     </div>
     <div class="p-2">
-        <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isRainproof" on:change={handleChange}>
-        <label class="pl-2" for="isRainproof"> Der Spot ist Regengeschützt </label><br>
-        <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isPark" on:change={handleChange}>
-        <label class="pl-2" for="isPark"> Der Spot ist ein offizieller Skatepark </label><br>
+        <input class="w-4 h-4 accent-gray-900" type="checkbox" id="filter-isRainproof" on:change={handleChange}>
+        <label class="pl-2" for="filter-isRainproof"> Der Spot ist Regengeschützt </label><br>
+        <input class="w-4 h-4 accent-gray-900" type="checkbox" id="filter-isPark" on:change={handleChange}>
+        <label class="pl-2" for="filter-isPark"> Der Spot ist ein offizieller Skatepark </label><br>
     </div>
     <hr class="p-2">
     
@@ -77,8 +83,8 @@
     </div>
     <div class="p-2 columns-2">
         {#each Object.keys(get(filters).obstacles) as obstacle}
-            <input class="w-4 h-4 accent-gray-900" type="checkbox" id={obstacle} on:change={handleChange}>
-            <label class="pl-2" for={obstacle}> {obstacle.charAt(0).toUpperCase() + obstacle.slice(1)} </label><br>
+            <input class="w-4 h-4 accent-gray-900" type="checkbox" id={"filter-" + obstacle} on:change={handleChange}>
+            <label class="pl-2" for={"filter-" + obstacle}> {obstacle.charAt(0).toUpperCase() + obstacle.slice(1)} </label><br>
         {/each}
     </div>
     <div class="pt-2 grid pl-2 content-center">

@@ -1,4 +1,7 @@
 <script>
+  import { filters } from "../store";
+  import { get } from "svelte/store";
+
     export let onClose;
     export let onSubmit;
   
@@ -39,6 +42,8 @@
   <style>
     .popup {
       position: fixed;
+      min-width: 25%;
+      max-width: 25%;
       top: 50%;
       left: 100%;
       transform: translate(-100%, -50%);
@@ -85,34 +90,10 @@
           <h4 class="text-xl">Obstacles:</h4>
         </div>
         <div class="p-2 columns-2">
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="bank" value="bank">
-          <label class="pl-2" for="bank"> Bank </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="bowl" value="bowl">
-          <label class="pl-2" for="bowl"> Bowl/Pool </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="curb" value="curb">
-          <label class="pl-2" for="curb"> Curb/Ledge </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="flatrail" value="flatrail">
-          <label class="pl-2" for="flatrail"> Flatrail </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="gap" value="gap">
-          <label class="pl-2" for="gap"> Gap </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="halfpipe" value="halfpipe">
-          <label class="pl-2" for="halfpipe"> Halfpipe </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="handrail" value="handrail">
-          <label class="pl-2" for="handrail"> Handrail </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="kicker" value="kicker">
-          <label class="pl-2" for="kicker"> Kicker/Jumpramp </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="manualpad" value="manualpad">
-          <label class="pl-2" for="manualpad"> Manualpad </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="miniramp" value="miniramp">
-          <label class="pl-2" for="miniramp"> Miniramp </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="pole" value="pole">
-          <label class="pl-2" for="pole"> Pole </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="funbox" value="funbox">
-          <label class="pl-2" for="funbox"> Funbox/Pyramide </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="quarterpipe" value="quarterpipe">
-          <label class="pl-2" for="quarterpipe"> Quarterpipe </label><br>
-          <input class="w-4 h-4 accent-gray-900" type="checkbox" id="stairs" value="stairs">
-          <label class="pl-2" for="stairs"> Stairs </label><br>
+          {#each Object.keys(get(filters).obstacles) as obstacle}
+            <input class="w-4 h-4 accent-gray-900" type="checkbox" id={obstacle} on:change={handleChange}>
+            <label class="pl-2" for={obstacle}> {obstacle.charAt(0).toUpperCase() + obstacle.slice(1)} </label><br>
+          {/each}
         </div>
         <hr class="p-2">
         <div class="p-2">
