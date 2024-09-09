@@ -1,5 +1,11 @@
 <script>
+    import { createEventDispatcher } from 'svelte';
+    import { markersHaveToBeUpdated } from '../store';
+
     export let spot
+    const spotId = spot.id;
+
+    const dispatch = createEventDispatcher();
 
     function createObstacleString(currentSpot) {
         let resultString = "";
@@ -15,6 +21,28 @@
         }
 
         return resultString;
+    }
+
+    async function deleteSpot() {
+        const confirmed = confirm('Möchtest du diesen Spot wirklich löschen?');
+
+        if (confirmed) {
+            try {
+                const response = await fetch(`/api/spots/${spotId}`, {
+                    method: 'DELETE',
+                });
+
+                if (response.ok) {
+                    console.log('Spot erfolgreich gelöscht');
+                    markersHaveToBeUpdated.set(true);
+                } else {
+                    const errorMessage = await response.text();
+                    console.error('Fehler beim Löschen des Spots:', errorMessage);
+                }
+                } catch (error) {
+                console.error('Ein Fehler ist aufgetreten:', error);
+            }
+        }
     }
 
 </script>
@@ -35,6 +63,7 @@
                 <p class="text-sm text-gray-600"><span class="font-bold">Bewertung:</span> <br>{spot.rating}</p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
             </div>
+            <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" on:click={deleteSpot}>Spot löschen</button>
         </div>
     </div>
 </div>

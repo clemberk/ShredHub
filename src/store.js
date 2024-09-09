@@ -1,6 +1,7 @@
 import { writable } from "svelte/store";
 
 export const searchTerm = writable('');
+export const markersHaveToBeUpdated = writable(false);
 
 export const filters = writable({
     isRainproof: false,

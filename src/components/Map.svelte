@@ -9,6 +9,7 @@
 	import SpotList from './SpotList.svelte';
 	import { searchTerm } from '../store';
 	import { filters } from '../store';
+	import { markersHaveToBeUpdated } from '../store';
 	import { derived } from 'svelte/store';
 	import MarkerPopup from './MarkerPopup.svelte';
 	import FilterMenu from './FilterMenu.svelte';
@@ -25,6 +26,12 @@
 	let showFilterMenu = false;
 
 	const dispatch = createEventDispatcher();
+
+	markersHaveToBeUpdated.subscribe(value => {
+		if (value) {
+			updateMarkers(); 
+		}
+  	});
 
 	const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -91,11 +98,12 @@
 
 			if(!isNaN(spotLat) && !isNaN(spotLon)) {
 				let spotMarker = L.marker([spotLat, spotLon]);
-				markers.push(spotMarker);
-				spotMarker.addTo(map).bindPopup();
 
 				const popupContent = createMarkerPopupContent(spot);
-				spotMarker.bindPopup(popupContent);
+				popupContent.addEventListener('delete', e => updateMarkers);
+
+				markers.push(spotMarker);
+				spotMarker.addTo(map).bindPopup(popupContent);
 
 			} else {
                 console.warn(`Invalid coordinates for spot:`, spot);
@@ -105,12 +113,14 @@
 
 	function createMarkerPopupContent(spot) {
 		const div = document.createElement('div');
-
+		
 		const popupComponent = new MarkerPopup({
 			target: div,
-			props: {spot}
+			props: {
+				spot: spot,
+			}
 		})
-
+		
 		return div;
 	}
 
@@ -186,6 +196,7 @@
         } catch (error) {
             console.error('Error fetching spots:', error);
         }
+		markersHaveToBeUpdated.set(false);
 	}
 
 	$: createMarkerFromSpots($filteredSpotsStore);
