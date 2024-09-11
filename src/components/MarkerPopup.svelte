@@ -58,9 +58,7 @@
             }
 
             const data = await response.json();
-            address = data.display_name;
-
-            return data.display_name;
+            address = data.address.road + " " + data.address.house_number + ", " + data.address.postcode + " " + data.address.city;
             
             } catch (error) {
                 console.error(error);

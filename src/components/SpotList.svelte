@@ -68,10 +68,11 @@
       }
 
       const data = await response.json();
-      addresses[spotId] = data.display_name;
+      let spotAddressString = data.address.road + " " + data.address.house_number + ", " + data.address.postcode + " " + data.address.city;
+      addresses[spotId] = spotAddressString;
 
       return data.display_name;
-      
+
     } catch (error) {
         console.error(error);
         addresses[spotId] = 'Error fetching address';
