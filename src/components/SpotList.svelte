@@ -7,6 +7,7 @@
   export let onClose;
   export let spots = [];
   let filteredSpots = [];
+  let addresses = {};
 
   const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -55,11 +56,38 @@
         return resultString;
     }
 
+  async function getAddressFromCoordinates(spotLat, spotLng, spotId) {
+    try {
+      const response = await fetch('http://localhost:5173/api/adress/reverse', {
+        method: 'POST',
+        body: JSON.stringify({ lat: spotLat, lon: spotLng })
+      });
+
+      if (!response.ok) {
+        throw new Error('Could not reverse geocode coordinates');
+      }
+
+      const data = await response.json();
+      addresses[spotId] = data.display_name;
+
+      return data.display_name;
+      
+    } catch (error) {
+        console.error(error);
+        addresses[spotId] = 'Error fetching address';
+    }
+  }
+
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
     filteredSpotsStore.subscribe(value => { 
     filteredSpots = value;
   });
+  for (const spot of spots) {
+        if (!addresses[spot.id]) { 
+          await getAddressFromCoordinates(spot.latitude, spot.longitude, spot.id);
+        }
+      }
   });
 
 
@@ -84,7 +112,7 @@
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
                       <p class="text-gray-500 text-xs">{spot.description}</p>
                       <div class="mt-4">
-                          <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten: </span> {spot.latitude}, {spot.longitude}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Adresse: </span> {addresses[spot.id] || 'Lädt...'}</p>
                           <p class="text-sm text-gray-600"><span class="font-bold">Bewertung: </span> {spot.rating}</p>
                           <p class="text-sm text-gray-600"><span class="font-bold">Obstacles: </span> {createObstacleString(spot)}</p>
                       </div>

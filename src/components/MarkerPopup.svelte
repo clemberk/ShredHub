@@ -1,9 +1,10 @@
 <script>
-    import { createEventDispatcher } from 'svelte';
+    import { createEventDispatcher, onMount } from 'svelte';
     import { markersHaveToBeUpdated } from '../store';
 
     export let spot
     const spotId = spot.id;
+    let address;
 
     const dispatch = createEventDispatcher();
 
@@ -45,6 +46,33 @@
         }
     }
 
+    async function getAddressFromCoordinates(spotLat, spotLng) {
+        try {
+            const response = await fetch('http://localhost:5173/api/adress/reverse', {
+                method: 'POST',
+                body: JSON.stringify({ lat: spotLat, lon: spotLng })
+            });
+
+            if (!response.ok) {
+                throw new Error('Could not reverse geocode coordinates');
+            }
+
+            const data = await response.json();
+            address = data.display_name;
+
+            return data.display_name;
+            
+            } catch (error) {
+                console.error(error);
+                address = 'Error fetching address';
+            }
+    }
+
+    onMount(async () => {
+            await getAddressFromCoordinates(spot.latitude, spot.longitude);
+    });
+
+
 </script>
   
 <div class="max-w-lg min-w-min rounded-xl mb-1 overflow-hidden mt-2">
@@ -59,7 +87,7 @@
             </div>
             <hr>
             <div class="mt-1">
-                <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten:</span> <br> {spot.latitude}, {spot.longitude}</p>
+                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {address} </p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Bewertung:</span> <br>{spot.rating}</p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
             </div>
