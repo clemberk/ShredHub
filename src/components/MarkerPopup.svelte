@@ -1,12 +1,13 @@
 <script>
     import { createEventDispatcher, onMount } from 'svelte';
-    import { markersHaveToBeUpdated } from '../store';
+    import { carouselImageString, markersHaveToBeUpdated, openCarousel } from '../store';
 
     export let spot
     const spotId = spot.id;
     let address;
 
-    const dispatch = createEventDispatcher();
+    // Dummy String for Testing... Replace with spot.images String eventually
+    let testImageString = "https://www.leipzig.de/fileadmin/_processed_/2/9/csm_211126-LE-Skatepark-282_Steffen_Junghans_424ee7dbf4.jpg,https://heizhaus-leipzig.de/uploads/media/990x/08/788-Skatepark_HEIZHAUS_ThomasMeinel_1.jpg?v=1-0,https://ahoi-leipzig.de/fileadmin/user_upload/News/Sport/Skatepark_Parkallee_-_Foto_Karolin_Kelm.jpg";
 
     function createObstacleString(currentSpot) {
         let resultString = "";
@@ -58,13 +59,22 @@
             }
 
             const data = await response.json();
-            address = data.address.road + " " + data.address.house_number + ", " + data.address.postcode + " " + data.address.city;
+            address = data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
             
             } catch (error) {
                 console.error(error);
                 address = 'Error fetching address';
             }
     }
+
+    function imageStringToArray(str) {
+        return str.split(',').map(item => item.trim());
+    }
+
+    const handleOpenCarousel = () => {
+        $carouselImageString = testImageString;
+        openCarousel.set(true);
+    };
 
     onMount(async () => {
             await getAddressFromCoordinates(spot.latitude, spot.longitude);
@@ -86,8 +96,12 @@
             <hr>
             <div class="mt-1">
                 <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {address} </p>
-                <p class="text-sm text-gray-600"><span class="font-bold">Bewertung:</span> <br>{spot.rating}</p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
+                <p class=" pb-0 text-sm text-gray-600">
+                    <span class="font-bold">Bilder: </span> 
+                    <br>
+                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(testImageString)[0]} alt={spot.title} on:click={handleOpenCarousel}>
+                </p>
             </div>
             <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" on:click={deleteSpot}>Spot löschen</button>
         </div>

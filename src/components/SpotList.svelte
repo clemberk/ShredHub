@@ -1,14 +1,18 @@
 <script>
   import {onMount} from 'svelte';
   import { carouselImageString, openCarousel, searchTerm } from '../store';
-  import { filters } from '../store';
+  import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
+	import Fab, { Icon } from '@smui/icon-button';
   import ImageCarousel from './ImageCarousel.svelte';
+
 
   export let onClose;
   export let spots = [];
   let filteredSpots = [];
   let addresses = {};
+
+  // Dummy String for Testing... Replace with spot.images String eventually
   let testImageString = "https://www.leipzig.de/fileadmin/_processed_/2/9/csm_211126-LE-Skatepark-282_Steffen_Junghans_424ee7dbf4.jpg,https://heizhaus-leipzig.de/uploads/media/990x/08/788-Skatepark_HEIZHAUS_ThomasMeinel_1.jpg?v=1-0,https://ahoi-leipzig.de/fileadmin/user_upload/News/Sport/Skatepark_Parkallee_-_Foto_Karolin_Kelm.jpg";
 
   const filteredSpotsStore = derived(
@@ -70,7 +74,8 @@
       }
 
       const data = await response.json();
-      let spotAddressString = data.address.road + " " + data.address.house_number + ", " + data.address.postcode + " " + data.address.city;
+      console.log(data);
+      let spotAddressString = data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
       addresses[spotId] = spotAddressString;
 
       return data.display_name;
@@ -89,6 +94,29 @@
     $carouselImageString = testImageString;
     openCarousel.set(true);
   };
+
+  async function deleteSpot(spotIdToDelete) {
+        const confirmed = confirm('Möchtest du diesen Spot wirklich löschen?');
+
+        if (confirmed) {
+            try {
+                const response = await fetch(`/api/spots/${spotIdToDelete}`, {
+                    method: 'DELETE',
+                });
+
+                if (response.ok) {
+                    console.log('Spot erfolgreich gelöscht');
+                    filteredSpots = filteredSpots.filter(spot => spot.id != spotIdToDelete);
+                    markersHaveToBeUpdated.set(true);
+                } else {
+                    const errorMessage = await response.text();
+                    console.error('Fehler beim Löschen des Spots:', errorMessage);
+                }
+                } catch (error) {
+                console.error('Ein Fehler ist aufgetreten:', error);
+            }
+        }
+    }
 
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
@@ -120,13 +148,17 @@
                   <div class="md:shrink-0">
                       <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(testImageString)[0]} alt={spot.title} on:click={handleOpenCarousel} />
                   </div>
-                  <div class="p-8">
+                  <div class="p-4 w-full">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
                       <p class="text-gray-500 text-xs">{spot.description}</p>
                       <div class="mt-4">
                           <p class="text-sm text-gray-600"><span class="font-bold">Adresse: </span> {addresses[spot.id] || 'Lädt...'}</p>
-                          <p class="text-sm text-gray-600"><span class="font-bold">Bewertung: </span> {spot.rating}</p>
                           <p class="text-sm text-gray-600"><span class="font-bold">Obstacles: </span> {createObstacleString(spot)}</p>
+                      </div>
+                      <div>
+                        <Fab class="float-right" on:click={() => deleteSpot(spot.id)}>
+                          <Icon class="material-icons">delete</Icon>
+                        </Fab>
                       </div>
                   </div>
               </div>
