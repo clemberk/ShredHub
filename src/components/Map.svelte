@@ -7,12 +7,13 @@
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
-	import { searchTerm } from '../store';
+	import { openCarousel, searchTerm, carouselImageString } from '../store';
 	import { filters } from '../store';
 	import { markersHaveToBeUpdated } from '../store';
 	import { derived } from 'svelte/store';
 	import MarkerPopup from './MarkerPopup.svelte';
 	import FilterMenu from './FilterMenu.svelte';
+	import ImageCarousel from './ImageCarousel.svelte';
 
 	let map : L.Map;
 	let L: any;
@@ -20,10 +21,12 @@
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
 	let showSearchBar = false;
-	let spots = []
+	let spots = [];
 	let showPopup = false;
 	let showSpotList = false;
 	let showFilterMenu = false;
+	let showCarousel = false;
+	let spotImageString = "";
 
 	const dispatch = createEventDispatcher();
 
@@ -32,6 +35,13 @@
 			updateMarkers(); 
 		}
   	});
+
+	openCarousel.subscribe(value => {
+		if(value) {
+			spotImageString = $carouselImageString
+			showCarousel = true;	
+		}
+	})
 
 	const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -228,12 +238,21 @@
 		})
 	}
 
+	const handleCloseCarousel = () => {
+		openCarousel.set(false);
+		showCarousel = false;
+		$carouselImageString = "";
+	}
+
 </script>
 
 <svelte:window on:resize={resizeMap} />
 
 <div class="map-container">
 	<div id="map" class="map"></div>
+	{#if showCarousel}
+		<ImageCarousel {spotImageString} onClose={handleCloseCarousel} />
+  	{/if}
 		<div id="filter-button" class="map-overlay">
 			<Fab on:click={() => toggleFilterMenu()}>
 				<Icon class="material-icons">filter_alt</Icon>

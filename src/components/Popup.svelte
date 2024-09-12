@@ -10,12 +10,12 @@
     let isRainproof = false;
     let isPark = false;
     let obstacles = [];
-    let image = null;
+    let images = [];
   
     const handleFileChange = (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        image = file;
+      const files = Array.from(event.target.files);;
+      if (files.length > 0) {
+        images = files;
       }
     };
 
@@ -33,7 +33,7 @@
       event.preventDefault();
       // Handle form submission logic here
       obstacles = Array.from(event.target.querySelectorAll('input.obstacle-checkbox:checked')).map((checkbox) => checkbox.value);
-        const formData = {title, description, image, isRainproof, isPark, obstacles};
+        const formData = {title, description, images, isRainproof, isPark, obstacles};
         onSubmit(formData); 
       };
 
@@ -100,7 +100,7 @@
           <h4 class="text-xl">Images:</h4>
         </div>
         <div class="p-2">
-          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" on:change={handleFileChange} required />
+          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" multiple on:change={handleFileChange} required />
         </div>
         <div class="pt-2 pl-2 grid grid-cols-2 content-center">
           <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="submit">Place Marker</button>

@@ -1,13 +1,15 @@
 <script>
   import {onMount} from 'svelte';
-  import { searchTerm } from '../store';
+  import { carouselImageString, openCarousel, searchTerm } from '../store';
   import { filters } from '../store';
   import { derived } from 'svelte/store';
+  import ImageCarousel from './ImageCarousel.svelte';
 
   export let onClose;
   export let spots = [];
   let filteredSpots = [];
   let addresses = {};
+  let testImageString = "https://www.leipzig.de/fileadmin/_processed_/2/9/csm_211126-LE-Skatepark-282_Steffen_Junghans_424ee7dbf4.jpg,https://heizhaus-leipzig.de/uploads/media/990x/08/788-Skatepark_HEIZHAUS_ThomasMeinel_1.jpg?v=1-0,https://ahoi-leipzig.de/fileadmin/user_upload/News/Sport/Skatepark_Parkallee_-_Foto_Karolin_Kelm.jpg";
 
   const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -79,6 +81,15 @@
     }
   }
 
+  function imageStringToArray(str) {
+    return str.split(',').map(item => item.trim());
+  }
+
+  const handleOpenCarousel = () => {
+    $carouselImageString = testImageString;
+    openCarousel.set(true);
+  };
+
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
     filteredSpotsStore.subscribe(value => { 
@@ -107,7 +118,7 @@
           <div class="spot-card max-w-md mx-auto bg-slate-50 rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-2">
               <div class="md:flex">
                   <div class="md:shrink-0">
-                      <img class="h-48 w-full object-cover md:h-full md:w-48" src={spot.image} alt={spot.title} />
+                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(testImageString)[0]} alt={spot.title} on:click={handleOpenCarousel} />
                   </div>
                   <div class="p-8">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
@@ -127,10 +138,6 @@
     <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Close</button>
   </div>
 </div>
-
-
-
-
 
 <style>
 .nospotsfounddiv {
