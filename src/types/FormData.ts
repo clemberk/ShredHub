@@ -4,7 +4,7 @@ export type FormData = {
     isRainproof: boolean;
     isPark: boolean;
     obstacles: [string];
-    image: File | null;
+    images: File | null;
 };
 
 
