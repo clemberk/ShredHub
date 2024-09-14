@@ -158,7 +158,6 @@
 		let imageArray = [];
 		
 		for (const image of formData?.images) {
-			console.log(image);
 			formImageData.append('image', image as Blob);
 
 			const imageResponse = await fetch('/api/images', {
@@ -166,16 +165,9 @@
 				body: formImageData,
 			});
 
-			console.log(imageResponse);
-
 			const result = await imageResponse.json();
 			imageArray.push(result.filePath);
-
-			// console.log(result.filePath);
 		}
-
-		// console.log(imageArray);
-		
 
 		let response = await fetch('/api/spots', {
 			method: 'POST',
@@ -281,13 +273,8 @@
 				<Icon class="material-icons">list</Icon>
 			</Fab>
 		</div>
-		<div id="search-button" class="map-overlay">
-			<Fab on:click={() => showSearchBar = !showSearchBar}>
-				<Icon class="material-icons">search</Icon>
-			</Fab>
-		</div>
 		<div id="logo-container" class="map-overlay">
-			<Logo bind:showSearchBar = {showSearchBar} />
+			<Logo/>
 		</div>
 		{#if showPopup}
     	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
@@ -346,16 +333,7 @@
 	#filter-button {
 		position: absolute;
 		bottom: 5%;
-		left: 35%;
-		background-color: black;
-		color: white;
-		border-radius: 66%;
-	}
-
-	#add-button {
-		position: absolute;
-		bottom: 5%;
-		left: 55%;
+		left: 40%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
@@ -364,16 +342,16 @@
 	#list-button {
 		position: absolute;
 		bottom: 5%;
-		left: 45%;
+		left: 50%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
 	}
 
-	#search-button {
+	#add-button {
 		position: absolute;
 		bottom: 5%;
-		left: 65%;
+		left: 60%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;

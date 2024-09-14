@@ -5,6 +5,7 @@
   import { derived } from 'svelte/store';
 	import Fab, { Icon } from '@smui/icon-button';
   import ImageCarousel from './ImageCarousel.svelte';
+	import { stringify } from 'postcss';
 
 
   export let onClose;
@@ -74,7 +75,6 @@
       }
 
       const data = await response.json();
-      console.log(data);
       let spotAddressString = data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
       addresses[spotId] = spotAddressString;
 
@@ -87,11 +87,26 @@
   }
 
   function imageStringToArray(str) {
-    return str.split(',').map(item => item.trim());
+    let imageStrings = [];
+    let urlStrings =  str.split(',').map(item => item.trim());
+
+    for(let string of urlStrings) {
+
+      let parts = string.split('/');
+      let fileName = "http://localhost:8000/storage/v1/object/public/spots/" + parts[parts.length - 1] ;
+
+      imageStrings.push(fileName);
+    }
+    return imageStrings;
   }
 
-  const handleOpenCarousel = () => {
-    $carouselImageString = testImageString;
+
+
+  const handleOpenCarousel = (spotImageLink) => {
+    let pngNameArray = imageStringToArray(spotImageLink)
+    let carouselPngString = pngNameArray.join(',');
+
+    $carouselImageString = carouselPngString;
     openCarousel.set(true);
   };
 
@@ -146,7 +161,7 @@
           <div class="spot-card max-w-md mx-auto bg-slate-50 rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-2">
               <div class="md:flex">
                   <div class="md:shrink-0">
-                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(testImageString)[0]} alt={spot.title} on:click={handleOpenCarousel} />
+                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)} />
                   </div>
                   <div class="p-4 w-full">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>

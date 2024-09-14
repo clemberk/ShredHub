@@ -68,11 +68,26 @@
     }
 
     function imageStringToArray(str) {
-        return str.split(',').map(item => item.trim());
+        let imageStrings = [];
+        let urlStrings =  str.split(',').map(item => item.trim());
+
+        for(let string of urlStrings) {
+
+            let parts = string.split('/');
+            let fileName = "http://localhost:8000/storage/v1/object/public/spots/" + parts[parts.length - 1] ;
+
+            imageStrings.push(fileName);
+        }
+        
+        return imageStrings;
     }
 
-    const handleOpenCarousel = () => {
-        $carouselImageString = testImageString;
+
+    const handleOpenCarousel = (spotImageLink) => {
+        let pngNameArray = imageStringToArray(spotImageLink)
+        let carouselPngString = pngNameArray.join(',');
+
+        $carouselImageString = carouselPngString;
         openCarousel.set(true);
     };
 
@@ -100,7 +115,7 @@
                 <p class=" pb-0 text-sm text-gray-600">
                     <span class="font-bold">Bilder: </span> 
                     <br>
-                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(testImageString)[0]} alt={spot.title} on:click={handleOpenCarousel}>
+                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)}>
                 </p>
             </div>
             <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" on:click={deleteSpot}>Spot löschen</button>
