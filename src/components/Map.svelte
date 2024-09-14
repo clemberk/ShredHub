@@ -155,14 +155,27 @@
 
 	async function postNewSpot() {
 		let formImageData = new FormData();
-		formImageData.append('image', formData?.image as Blob);
+		let imageArray = [];
+		
+		for (const image of formData?.images) {
+			console.log(image);
+			formImageData.append('image', image as Blob);
 
-		const imageResponse = await fetch('/api/images', {
-			method: 'POST',
-			body: formImageData,
-		});
+			const imageResponse = await fetch('/api/images', {
+				method: 'POST',
+				body: formImageData,
+			});
 
-		const result = await imageResponse.json();
+			console.log(imageResponse);
+
+			const result = await imageResponse.json();
+			imageArray.push(result.filePath);
+
+			// console.log(result.filePath);
+		}
+
+		// console.log(imageArray);
+		
 
 		let response = await fetch('/api/spots', {
 			method: 'POST',
@@ -175,7 +188,7 @@
 				rainprotected: formData?.isRainproof,
 				parkorstreet: formData?.isPark,
 				raiting: 3.0,
-				imagelink: result.filePath,
+				imagelink: imageArray.toString(),
 				lat: tempMarker?.getLatLng().lat,
 				lng: tempMarker?.getLatLng().lng,
 				obstacles: formData?.obstacles
