@@ -4,9 +4,6 @@
   import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
 	import Fab, { Icon } from '@smui/icon-button';
-  import ImageCarousel from './ImageCarousel.svelte';
-	import { stringify } from 'postcss';
-
 
   export let onClose;
   export let spots = [];
@@ -103,7 +100,7 @@
     let pngNameArray = imageStringToArray(spotImageLink)
     let carouselPngString = pngNameArray.join(',');
 
-    $carouselImageString = carouselPngString;
+    carouselImageString.set(carouselPngString);
     openCarousel.set(true);
   };
 
@@ -158,7 +155,7 @@
           <div class="spot-card max-w-md mx-auto bg-slate-50 rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-2">
               <div class="md:flex">
                   <div class="md:shrink-0">
-                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)} />
+                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={() => handleOpenCarousel(spot.imagelink)} />
                   </div>
                   <div class="p-4 w-full">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
@@ -178,7 +175,7 @@
           {/each}
       </div>
   {/if}
-  <div class="mt-2 pt-2 pl-2 grid content-center">
+  <div class="button-container pt-4">
     <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Schließen</button>
   </div>
 </div>
@@ -189,8 +186,7 @@
   display: flex;
   justify-content: center;
   top: 40%;
-  min-height: 82%;
-  max-height: 82%;
+  z-index: 1004;
 }
 
 .close-button {
@@ -200,7 +196,7 @@
   font-size: 24px;
   cursor: pointer;
   color: black;
-  z-index: 1001;
+  z-index: 1005;
 }
 
 .popup {
@@ -217,11 +213,25 @@
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
+    display: flex;
+    flex-direction: column; 
+    justify-content: space-between;
     overflow-y: auto;
 }
 
+.button-container {
+  width: 100%;
+  margin-top: auto; 
+  text-align: center; 
+}
+
+.button-container button{
+  width: 100%;
+  display: block;
+}
+
 .spots-container {
-    max-height: 82%;
+    max-height: 90%;
     overflow-y: auto;
 }
 
