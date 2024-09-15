@@ -13,8 +13,10 @@
     let images = [];
   
     const handleFileChange = (event) => {
-      const selectedFiles = Array.from(event.target.files);
-      images = [...images, ...selectedFiles];
+      const files = Array.from(event.target.files);;
+      if (files.length > 0) {
+        images = files;
+      }
     };
 
 

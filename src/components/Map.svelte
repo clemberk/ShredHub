@@ -7,11 +7,13 @@
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
-	import { searchTerm } from '../store';
+	import { openCarousel, searchTerm, carouselImageString } from '../store';
 	import { filters } from '../store';
+	import { markersHaveToBeUpdated } from '../store';
 	import { derived } from 'svelte/store';
 	import MarkerPopup from './MarkerPopup.svelte';
 	import FilterMenu from './FilterMenu.svelte';
+	import ImageCarousel from './ImageCarousel.svelte';
 
 	let map : L.Map;
 	let L: any;
@@ -19,12 +21,27 @@
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
 	let showSearchBar = false;
-	let spots = []
+	let spots = [];
 	let showPopup = false;
 	let showSpotList = false;
 	let showFilterMenu = false;
+	let showCarousel = false;
+	let spotImageString = "";
 
 	const dispatch = createEventDispatcher();
+
+	markersHaveToBeUpdated.subscribe(value => {
+		if (value) {
+			updateMarkers(); 
+		}
+  	});
+
+	openCarousel.subscribe(value => {
+		if(value) {
+			spotImageString = $carouselImageString
+			showCarousel = true;	
+		}
+	})
 
 	const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -91,11 +108,12 @@
 
 			if(!isNaN(spotLat) && !isNaN(spotLon)) {
 				let spotMarker = L.marker([spotLat, spotLon]);
-				markers.push(spotMarker);
-				spotMarker.addTo(map).bindPopup();
 
 				const popupContent = createMarkerPopupContent(spot);
-				spotMarker.bindPopup(popupContent);
+				popupContent.addEventListener('delete', e => updateMarkers);
+
+				markers.push(spotMarker);
+				spotMarker.addTo(map).bindPopup(popupContent);
 
 			} else {
                 console.warn(`Invalid coordinates for spot:`, spot);
@@ -105,12 +123,14 @@
 
 	function createMarkerPopupContent(spot) {
 		const div = document.createElement('div');
-
+		
 		const popupComponent = new MarkerPopup({
 			target: div,
-			props: {spot}
+			props: {
+				spot: spot,
+			}
 		})
-
+		
 		return div;
 	}
 
@@ -147,12 +167,7 @@
 
 			const result = await imageResponse.json();
 			imageArray.push(result.filePath);
-
-			// console.log(result.filePath);
 		}
-
-		// console.log(imageArray);
-		
 
 		let response = await fetch('/api/spots', {
 			method: 'POST',
@@ -196,6 +211,7 @@
         } catch (error) {
             console.error('Error fetching spots:', error);
         }
+		markersHaveToBeUpdated.set(false);
 	}
 
 	$: createMarkerFromSpots($filteredSpotsStore);
@@ -227,12 +243,21 @@
 		})
 	}
 
+	const handleCloseCarousel = () => {
+		openCarousel.set(false);
+		showCarousel = false;
+		$carouselImageString = "";
+	}
+
 </script>
 
 <svelte:window on:resize={resizeMap} />
 
 <div class="map-container">
 	<div id="map" class="map"></div>
+	{#if showCarousel}
+		<ImageCarousel {spotImageString} onClose={handleCloseCarousel} />
+  	{/if}
 		<div id="filter-button" class="map-overlay">
 			<Fab on:click={() => toggleFilterMenu()}>
 				<Icon class="material-icons">filter_alt</Icon>
@@ -248,13 +273,8 @@
 				<Icon class="material-icons">list</Icon>
 			</Fab>
 		</div>
-		<div id="search-button" class="map-overlay">
-			<Fab on:click={() => showSearchBar = !showSearchBar}>
-				<Icon class="material-icons">search</Icon>
-			</Fab>
-		</div>
 		<div id="logo-container" class="map-overlay">
-			<Logo bind:showSearchBar = {showSearchBar} />
+			<Logo/>
 		</div>
 		{#if showPopup}
     	<Popup onSubmit={handleSubmit} onClose={togglePopup} />
@@ -313,16 +333,7 @@
 	#filter-button {
 		position: absolute;
 		bottom: 5%;
-		left: 35%;
-		background-color: black;
-		color: white;
-		border-radius: 66%;
-	}
-
-	#add-button {
-		position: absolute;
-		bottom: 5%;
-		left: 55%;
+		left: 40%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
@@ -331,16 +342,16 @@
 	#list-button {
 		position: absolute;
 		bottom: 5%;
-		left: 45%;
+		left: 50%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
 	}
 
-	#search-button {
+	#add-button {
 		position: absolute;
 		bottom: 5%;
-		left: 65%;
+		left: 60%;
 		background-color: black;
 		color: white;
 		border-radius: 66%;
