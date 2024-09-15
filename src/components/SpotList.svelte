@@ -13,9 +13,6 @@
   let filteredSpots = [];
   let addresses = {};
 
-  // Dummy String for Testing... Replace with spot.images String eventually
-  let testImageString = "https://www.leipzig.de/fileadmin/_processed_/2/9/csm_211126-LE-Skatepark-282_Steffen_Junghans_424ee7dbf4.jpg,https://heizhaus-leipzig.de/uploads/media/990x/08/788-Skatepark_HEIZHAUS_ThomasMeinel_1.jpg?v=1-0,https://ahoi-leipzig.de/fileadmin/user_upload/News/Sport/Skatepark_Parkallee_-_Foto_Karolin_Kelm.jpg";
-
   const filteredSpotsStore = derived(
 		[searchTerm, filters],
 		([$searchTerm, $filters]) => {
