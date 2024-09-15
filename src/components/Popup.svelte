@@ -10,14 +10,13 @@
     let isRainproof = false;
     let isPark = false;
     let obstacles = [];
-    let images = null;
+    let images = [];
   
     const handleFileChange = (event) => {
-      const files = event.target.files;
-      if (files) {
-        images = files;
-      }
+      const selectedFiles = Array.from(event.target.files);
+      images = [...images, ...selectedFiles];
     };
+
 
     const handleChange = (event) => {
       const { target } = event;

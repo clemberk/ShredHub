@@ -138,15 +138,12 @@
 		let imageArray = [];
 		
 		for (const image of formData?.images) {
-			console.log(image);
 			formImageData.append('image', image as Blob);
 
 			const imageResponse = await fetch('/api/images', {
 				method: 'POST',
 				body: formImageData,
 			});
-
-			console.log(imageResponse);
 
 			const result = await imageResponse.json();
 			imageArray.push(result.filePath);
