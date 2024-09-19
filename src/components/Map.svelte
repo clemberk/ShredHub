@@ -142,8 +142,17 @@
 			body: formImageData,
 		});
 
-		const result = await imageResponse.json();
-
+		console.log(imageResponse);
+		let imageString = "";
+		if (imageResponse.status === 200) {
+			const result = await imageResponse.json();
+			console.log(result);
+			imageString = result.filePath;
+		} else if (imageResponse.status === 202) {
+			console.log('No image uploaded. Request stored in storage');
+			imageString = "";
+		}
+		
 		let response = await fetch('/api/spots', {
 			method: 'POST',
 			headers: {
@@ -155,19 +164,33 @@
 				rainprotected: formData?.isRainproof,
 				parkorstreet: formData?.isPark,
 				raiting: 3.0,
-				imagelink: result.filePath,
+				imagelink: imageString,
 				lat: tempMarker?.getLatLng().lat,
 				lng: tempMarker?.getLatLng().lng,
 				obstacles: formData?.obstacles
 			}),
 		});
+		console.log(response);
 
 		if (response.ok) {
 			if (tempMarker) map.removeLayer(tempMarker);
 			tempMarker = null;
 			formData = null;
 			map.off('click');
-		} else {
+		} else if (response.status === 202) {
+			spots.push({
+				title: formData?.title,
+				description: formData?.description,
+				rainprotected: formData?.isRainproof,
+				parkorstreet: formData?.isPark,
+				raiting: 3.0,
+				imagelink: "https://example.com/images/skatepark_xyz.jpg",
+				latitude: tempMarker?.getLatLng().lat,
+				longitude: tempMarker?.getLatLng().lng,
+				obstacles: formData?.obstacles
+			});
+		} 
+		else {
 			console.error('Failed to add spot');
 		}
 
@@ -177,7 +200,7 @@
 	async function updateMarkers() {
 		try {
             spots = await fetch('/api/spots').then(res => res.json());
-
+			console.log(spots[0]);
             if (L && map) {
                 createMarkerFromSpots(spots);
             } else {
