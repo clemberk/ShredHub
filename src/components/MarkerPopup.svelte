@@ -1,5 +1,10 @@
 <script>
+    import { createEventDispatcher, onMount } from 'svelte';
+    import { carouselImageString, markersHaveToBeUpdated, openCarousel } from '../store';
+    import fallBackImage from '$lib/assets/shredhub_logo.png';
+
     export let spot
+    const spotId = spot.id;
 
     function createObstacleString(currentSpot) {
         let resultString = "";
@@ -17,6 +22,53 @@
         return resultString;
     }
 
+    async function deleteSpot() {
+        const confirmed = confirm('Möchtest du diesen Spot wirklich löschen?');
+
+        if (confirmed) {
+            try {
+                const response = await fetch(`/api/spots/${spotId}`, {
+                    method: 'DELETE',
+                });
+
+                if (response.ok) {
+                    console.log('Spot erfolgreich gelöscht');
+                    markersHaveToBeUpdated.set(true);
+                } else {
+                    const errorMessage = await response.text();
+                    console.error('Fehler beim Löschen des Spots:', errorMessage);
+                }
+                } catch (error) {
+                console.error('Ein Fehler ist aufgetreten:', error);
+            }
+        }
+    }
+
+    function imageStringToArray(str) {
+        let imageStrings = [];
+        let urlStrings =  str ? str.split(',').map(item => item.trim()) : [];
+
+        for(let string of urlStrings) {
+
+            let parts = string.split('/');
+            let fileName = "http://localhost:8000/storage/v1/object/public/spots/" + parts[parts.length - 1] ;
+
+            imageStrings.push(fileName);
+        }
+        
+        return imageStrings;
+    }
+
+
+    const handleOpenCarousel = (spotImageLink) => {
+        let pngNameArray = imageStringToArray(spotImageLink)
+        let carouselPngString = pngNameArray.join(',');
+
+        $carouselImageString = carouselPngString;
+        openCarousel.set(true);
+    };
+
+
 </script>
   
 <div class="max-w-lg min-w-min rounded-xl mb-1 overflow-hidden mt-2">
@@ -31,10 +83,15 @@
             </div>
             <hr>
             <div class="mt-1">
-                <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten:</span> <br> {spot.latitude}, {spot.longitude}</p>
-                <p class="text-sm text-gray-600"><span class="font-bold">Bewertung:</span> <br>{spot.rating}</p>
+                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {spot.address} </p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
+                <p class=" pb-0 text-sm text-gray-600">
+                    <span class="font-bold">Bilder: </span> 
+                    <br>
+                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)} onerror="this.src='{fallBackImage}'" >
+                </p>
             </div>
+            <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" on:click={deleteSpot}>Spot löschen</button>
         </div>
     </div>
 </div>

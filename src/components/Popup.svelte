@@ -10,14 +10,15 @@
     let isRainproof = false;
     let isPark = false;
     let obstacles = [];
-    let image = null;
+    let images = [];
   
     const handleFileChange = (event) => {
-      const file = event.target.files[0];
-      if (file) {
-        image = file;
+      const files = Array.from(event.target.files);;
+      if (files.length > 0) {
+        images = files;
       }
     };
+
 
     const handleChange = (event) => {
       const { target } = event;
@@ -33,7 +34,7 @@
       event.preventDefault();
       // Handle form submission logic here
       obstacles = Array.from(event.target.querySelectorAll('input.obstacle-checkbox:checked')).map((checkbox) => checkbox.value);
-        const formData = {title, description, image, isRainproof, isPark, obstacles};
+        const formData = {title, description, images, isRainproof, isPark, obstacles};
         onSubmit(formData); 
       };
 
@@ -66,15 +67,15 @@
 
     <div class="popup">
       <div class="close-button" on:click={onClose}>&times;</div>
-      <h2 class="text-2xl text-center font-bold">Submit New Spot</h2>
+      <h2 class="text-2xl text-center font-bold">Neuen Spot hinzufügen</h2>
       <form method="post" action="uploadForm" enctype="multipart/form-data" on:submit={handleSubmit}>
         <div class="p-2">
-          <label class="block mb-2 text-sm font-medium" for="title">Title:</label>
-          <input class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" type="text" id="title" bind:value={title} required />
+          <label class="block mb-2 text-sm font-medium" for="title">Titel:</label>
+          <input class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" type="text" id="title" placeholder="Maximal 50 Zeichen" maxlength="50" bind:value={title} required />
         </div>
         <div class="p-2">
-          <label class="block mb-2 text-sm font-medium" for="description">Description:</label>
-          <textarea class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" id="description" bind:value={description} required></textarea>
+          <label class="block mb-2 text-sm font-medium" for="description">Beschreibung:</label>
+          <textarea class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg p-2.5" id="description" placeholder="Maximal 300 Zeichen" maxlength="300" bind:value={description} required></textarea>
         </div>
         <div class="p-2">
           <input class="w-4 h-4 accent-gray-900" type="checkbox" id="isRainproof" bind:value={isRainproof} on:change={handleChange} >
@@ -94,14 +95,14 @@
         </div>
         <hr class="p-2">
         <div class="p-2">
-          <h4 class="text-xl">Images:</h4>
+          <h4 class="text-xl">Bilder:</h4>
         </div>
         <div class="p-2">
-          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" on:change={handleFileChange} required />
+          <input class="block w-full text-sm text-gray-900 rounded-lg cursor-pointer" type="file" id="image" multiple on:change={handleFileChange} required />
         </div>
         <div class="pt-2 pl-2 grid grid-cols-2 content-center">
-          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="submit">Place Marker</button>
-          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Close</button>
+          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="submit">Marker setzen</button>
+          <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Schließen</button>
         </div>  
       </form>
     </div>

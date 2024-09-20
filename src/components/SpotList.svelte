@@ -1,8 +1,10 @@
 <script>
   import {onMount} from 'svelte';
-  import { searchTerm } from '../store';
-  import { filters } from '../store';
+  import { carouselImageString, openCarousel, searchTerm } from '../store';
+  import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
+	import Fab, { Icon } from '@smui/icon-button';
+  import fallBackImage from '$lib/assets/shredhub_logo.png';
 
   export let onClose;
   export let spots = [];
@@ -55,6 +57,54 @@
         return resultString;
     }
 
+
+  function imageStringToArray(str) {
+    let imageStrings = [];
+    let urlStrings =  str ? str.split(',').map(item => item.trim()) : [];
+
+    for(let string of urlStrings) {
+
+      let parts = string.split('/');
+      let fileName = "http://localhost:8000/storage/v1/object/public/spots/" + parts[parts.length - 1] ;
+
+      imageStrings.push(fileName);
+    }
+    return imageStrings;
+  }
+
+
+
+  const handleOpenCarousel = (spotImageLink) => {
+    let pngNameArray = imageStringToArray(spotImageLink)
+    let carouselPngString = pngNameArray.join(',');
+
+    carouselImageString.set(carouselPngString);
+    openCarousel.set(true);
+  };
+
+  async function deleteSpot(spotIdToDelete) {
+        const confirmed = confirm('Möchtest du diesen Spot wirklich löschen?');
+
+        if (confirmed) {
+            try {
+                const response = await fetch(`/api/spots/${spotIdToDelete}`, {
+                    method: 'DELETE',
+                });
+
+                if (response.ok) {
+                    console.log('Spot erfolgreich gelöscht');
+                    filteredSpots = filteredSpots.filter(spot => spot.id != spotIdToDelete);
+                    markersHaveToBeUpdated.set(true);
+                } else {
+                    const errorMessage = await response.text();
+                    console.error('Fehler beim Löschen des Spots:', errorMessage);
+                }
+                } catch (error) {
+                console.error('Ein Fehler ist aufgetreten:', error);
+            }
+        }
+    }
+
   onMount(async () => {
     spots = await fetch('/api/spots').then(res => res.json());
     filteredSpotsStore.subscribe(value => { 
@@ -78,15 +128,19 @@
           <div class="spot-card max-w-md mx-auto bg-slate-50 rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-2">
               <div class="md:flex">
                   <div class="md:shrink-0">
-                      <img class="h-48 w-full object-cover md:h-full md:w-48" src={spot.image} alt={spot.title} />
+                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={() => handleOpenCarousel(spot.imagelink)} onerror="this.src='{fallBackImage}'">
                   </div>
-                  <div class="p-8">
+                  <div class="p-4 w-full">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
                       <p class="text-gray-500 text-xs">{spot.description}</p>
                       <div class="mt-4">
-                          <p class="text-sm text-gray-600"><span class="font-bold">Koordinaten: </span> {spot.latitude}, {spot.longitude}</p>
-                          <p class="text-sm text-gray-600"><span class="font-bold">Bewertung: </span> {spot.rating}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Adresse: </span> {spot.adress}</p>
                           <p class="text-sm text-gray-600"><span class="font-bold">Obstacles: </span> {createObstacleString(spot)}</p>
+                      </div>
+                      <div>
+                        <Fab class="float-right" on:click={() => deleteSpot(spot.id)}>
+                          <Icon class="material-icons">delete</Icon>
+                        </Fab>
                       </div>
                   </div>
               </div>
@@ -94,14 +148,10 @@
           {/each}
       </div>
   {/if}
-  <div class="mt-2 pt-2 pl-2 grid content-center">
-    <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Close</button>
+  <div class="button-container pt-4">
+    <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" type="button" on:click={onClose}>Schließen</button>
   </div>
 </div>
-
-
-
-
 
 <style>
 .nospotsfounddiv {
@@ -109,8 +159,7 @@
   display: flex;
   justify-content: center;
   top: 40%;
-  min-height: 82%;
-  max-height: 82%;
+  z-index: 1004;
 }
 
 .close-button {
@@ -120,7 +169,7 @@
   font-size: 24px;
   cursor: pointer;
   color: black;
-  z-index: 1001;
+  z-index: 1005;
 }
 
 .popup {
@@ -137,11 +186,25 @@
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     z-index: 1000;
+    display: flex;
+    flex-direction: column; 
+    justify-content: space-between;
     overflow-y: auto;
 }
 
+.button-container {
+  width: 100%;
+  margin-top: auto; 
+  text-align: center; 
+}
+
+.button-container button{
+  width: 100%;
+  display: block;
+}
+
 .spots-container {
-    max-height: 82%;
+    max-height: 90%;
     overflow-y: auto;
 }
 

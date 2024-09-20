@@ -11,10 +11,10 @@ export async function GET() {
 }
 
   export async function POST({request, cookies}) {
-    const { name, description, rainprotected, parkorstreet, rating, imagelink, lat, lng, obstacles} = await request.json()
+    const { name, description, rainprotected, parkorstreet, rating, imagelink, lat, lng, obstacles, adress} = await request.json()
 
     let { data, error } = await supabase.from('spots').insert([
-        { title: name, description: description, rainprotected: rainprotected, parkorstreet: parkorstreet, rating: rating, imagelink: imagelink, latitude: lat, longitude: lng, obstacles: obstacles }
+        { title: name, description: description, rainprotected: rainprotected, parkorstreet: parkorstreet, rating: rating, imagelink: imagelink, latitude: lat, longitude: lng, obstacles: obstacles, adress: adress }
     ])
     if(data == null && error != null) {
         return json(error.message, {status: 500})

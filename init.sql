@@ -17,7 +17,8 @@ CREATE TABLE Spots (
     Latitude DOUBLE PRECISION CHECK (Latitude >= -90 AND Latitude <= 90),  -- Breitengrad mit Validierung
     Longitude DOUBLE PRECISION CHECK (Longitude >= -180 AND Longitude <= 180), -- Längengrad mit Validierung
     Obstacles TEXT[],                               -- Array mit Hindernissen (Obstacles) als String-Array
-    Comments INT[]                                  -- Array mit Kommentar-IDs (Verweis auf Kommentar-Tabelle)
+    Comments INT[],                                 -- Array mit Kommentar-IDs (Verweis auf Kommentar-Tabelle)
+    Adress VARCHAR(255)                             -- Adresse des Spots
 );
 
 -- Tabelle für Kommentare
