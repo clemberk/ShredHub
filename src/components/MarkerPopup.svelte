@@ -1,7 +1,6 @@
 <script>
-    import { createEventDispatcher, onMount } from 'svelte';
     import { carouselImageString, markersHaveToBeUpdated, openCarousel } from '../store';
-    import fallBackImage from '$lib/assets/shredhub_logo.png';
+    import fallBackImage from '$lib/assets/fallback.png';
 
     export let spot
     const spotId = spot.id;
