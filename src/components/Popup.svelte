@@ -13,9 +13,9 @@
     let images = [];
   
     const handleFileChange = (event) => {
-      const files = Array.from(event.target.files);;
-      if (files.length > 0) {
-        images = files;
+      for(const file of event.target.files){
+        console.log(file);
+        images.push(file);
       }
     };
 
@@ -40,29 +40,32 @@
 
   </script>
   
-<style>
-	.popup {
-		position: fixed;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		background: white;
-		padding: 2rem;
-		border: 1px solid #ccc;
-		border-radius: 5px;
-		box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-		z-index: 1000;
-	}
-	.overlay {
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: rgba(0, 0, 0, 0.5);
-		z-index: 999;
-	}
-</style>
+  <style>
+    .popup {
+      position: fixed;
+      min-width: 25%;
+      max-width: 25%;
+      top: 50%;
+      left: 100%;
+      transform: translate(-100%, -50%);
+      background: white;
+      padding: 2rem;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .close-button {
+      position: absolute;
+      top: 3px;
+      right: 10px;
+      font-size: 24px;
+      cursor: pointer;
+      color: black;
+      z-index: 1001;
+    }
+  </style>
   
 
     <div class="popup">
@@ -108,5 +111,3 @@
     </div>
 
   
-
-
