@@ -1,10 +1,10 @@
 <script>
     import { createEventDispatcher, onMount } from 'svelte';
     import { carouselImageString, markersHaveToBeUpdated, openCarousel } from '../store';
+    import fallBackImage from '$lib/assets/shredhub_logo.png';
 
     export let spot
     const spotId = spot.id;
-    let address;
 
     function createObstacleString(currentSpot) {
         let resultString = "";
@@ -44,29 +44,9 @@
         }
     }
 
-    async function getAddressFromCoordinates(spotLat, spotLng) {
-        try {
-            const response = await fetch('http://localhost:5173/api/adress/reverse', {
-                method: 'POST',
-                body: JSON.stringify({ lat: spotLat, lon: spotLng })
-            });
-
-            if (!response.ok) {
-                throw new Error('Could not reverse geocode coordinates');
-            }
-
-            const data = await response.json();
-            address = data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
-            
-            } catch (error) {
-                console.error(error);
-                address = 'Error fetching address';
-            }
-    }
-
     function imageStringToArray(str) {
         let imageStrings = [];
-        let urlStrings =  str.split(',').map(item => item.trim());
+        let urlStrings =  str ? str.split(',').map(item => item.trim()) : [];
 
         for(let string of urlStrings) {
 
@@ -88,10 +68,6 @@
         openCarousel.set(true);
     };
 
-    onMount(async () => {
-            await getAddressFromCoordinates(spot.latitude, spot.longitude);
-    });
-
 
 </script>
   
@@ -107,12 +83,12 @@
             </div>
             <hr>
             <div class="mt-1">
-                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {address} </p>
+                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {spot.address} </p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
                 <p class=" pb-0 text-sm text-gray-600">
                     <span class="font-bold">Bilder: </span> 
                     <br>
-                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)}>
+                    <img class="w-16 h-16 rounded-md border border-gray-300 cursor-pointer inline" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={handleOpenCarousel(spot.imagelink)} onerror="this.src='{fallBackImage}'" >
                 </p>
             </div>
             <button class="text-white bg-black hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2" on:click={deleteSpot}>Spot löschen</button>

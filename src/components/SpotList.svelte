@@ -4,11 +4,11 @@
   import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
 	import Fab, { Icon } from '@smui/icon-button';
+  import fallBackImage from '$lib/assets/shredhub_logo.png';
 
   export let onClose;
   export let spots = [];
   let filteredSpots = [];
-  let addresses = {};
 
   const filteredSpotsStore = derived(
 		[searchTerm, filters],
@@ -57,32 +57,10 @@
         return resultString;
     }
 
-  async function getAddressFromCoordinates(spotLat, spotLng, spotId) {
-    try {
-      const response = await fetch('http://localhost:5173/api/adress/reverse', {
-        method: 'POST',
-        body: JSON.stringify({ lat: spotLat, lon: spotLng })
-      });
-
-      if (!response.ok) {
-        throw new Error('Could not reverse geocode coordinates');
-      }
-
-      const data = await response.json();
-      let spotAddressString = data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
-      addresses[spotId] = spotAddressString;
-
-      return data.display_name;
-
-    } catch (error) {
-        console.error(error);
-        addresses[spotId] = 'Error fetching address';
-    }
-  }
 
   function imageStringToArray(str) {
     let imageStrings = [];
-    let urlStrings =  str.split(',').map(item => item.trim());
+    let urlStrings =  str ? str.split(',').map(item => item.trim()) : [];
 
     for(let string of urlStrings) {
 
@@ -132,11 +110,6 @@
     filteredSpotsStore.subscribe(value => { 
     filteredSpots = value;
   });
-  for (const spot of spots) {
-        if (!addresses[spot.id]) { 
-          await getAddressFromCoordinates(spot.latitude, spot.longitude, spot.id);
-        }
-      }
   });
 
 
@@ -155,13 +128,13 @@
           <div class="spot-card max-w-md mx-auto bg-slate-50 rounded-xl shadow-md overflow-hidden md:max-w-2xl mt-2">
               <div class="md:flex">
                   <div class="md:shrink-0">
-                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={() => handleOpenCarousel(spot.imagelink)} />
+                      <img class="h-48 w-full object-cover md:h-full md:w-48 cursor-pointer" src={imageStringToArray(spot.imagelink)[0]} alt={spot.title} on:click={() => handleOpenCarousel(spot.imagelink)} onerror="this.src='{fallBackImage}'">
                   </div>
                   <div class="p-4 w-full">
                       <h2 class="block mt-1 text-lg leading-tight font-medium text-black">{spot.title}</h2>
                       <p class="text-gray-500 text-xs">{spot.description}</p>
                       <div class="mt-4">
-                          <p class="text-sm text-gray-600"><span class="font-bold">Adresse: </span> {addresses[spot.id] || 'Lädt...'}</p>
+                          <p class="text-sm text-gray-600"><span class="font-bold">Adresse: </span> {spot.adress}</p>
                           <p class="text-sm text-gray-600"><span class="font-bold">Obstacles: </span> {createObstacleString(spot)}</p>
                       </div>
                       <div>

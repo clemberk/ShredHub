@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from "svelte";
+  import fallBackImage from '$lib/assets/shredhub_logo.png';
 
     export let spotImageString;
     export let onClose;
@@ -117,7 +118,7 @@
     <a class="carousel-button back" on:click={prevImage}>&#10094;</a>
     {#if spotImageArray.length > 0}
         <div class="image-container">
-            <img class="spot-image" src={spotImageArray[currentIndex]} alt="Carousel Image" />
+            <img class="spot-image" src={spotImageArray[currentIndex].length} alt="Carousel Image" onerror="this.src='{fallBackImage}'" >
         </div>
     {/if}
     <a class="carousel-button forward" on:click={nextImage}>&#10095;</a>
