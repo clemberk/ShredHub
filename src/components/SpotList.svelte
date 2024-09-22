@@ -4,7 +4,7 @@
   import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
 	import Fab, { Icon } from '@smui/icon-button';
-  import fallBackImage from '$lib/assets/shredhub_logo.png';
+  import fallBackImage from '$lib/assets/fallback.png';
 
   export let onClose;
   export let spots = [];

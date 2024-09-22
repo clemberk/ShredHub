@@ -13,9 +13,8 @@
     let images = [];
   
     const handleFileChange = (event) => {
-      const files = Array.from(event.target.files);;
-      if (files.length > 0) {
-        images = files;
+      for(const file of event.target.files){
+        images.push(file);
       }
     };
 

@@ -14,13 +14,13 @@
 	import MarkerPopup from './MarkerPopup.svelte';
 	import FilterMenu from './FilterMenu.svelte';
 	import ImageCarousel from './ImageCarousel.svelte';
+	import fallBackImage from '$lib/assets/fallback.png';
 
 	let map : L.Map;
 	let L: any;
 	let markers: L.Marker[] = [];
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
-	let showSearchBar = false;
 	let spots = [];
 	let showPopup = false;
 	let showSpotList = false;
@@ -165,8 +165,16 @@
 				body: formImageData,
 			});
 
-			const result = await imageResponse.json();
-			imageArray.push(result.filePath);
+			let imageString = "";
+			if (imageResponse.status === 200) {
+				const result = await imageResponse.json();
+				console.log(result);
+				imageString = result.filePath;
+				imageArray.push(imageString);
+			} else if (imageResponse.status === 202) {
+				console.log('No image uploaded. Request stored in storage');
+				imageString = "";
+			}
 		}
 
 		let adress = await getAddressFromCoordinates(tempMarker?.getLatLng().lat, tempMarker?.getLatLng().lng);
@@ -182,7 +190,7 @@
 				rainprotected: formData?.isRainproof,
 				parkorstreet: formData?.isPark,
 				raiting: 3.0,
-				imagelink: imageArray.toString(),
+				imagelink: "",
 				lat: tempMarker?.getLatLng().lat,
 				lng: tempMarker?.getLatLng().lng,
 				obstacles: formData?.obstacles,
@@ -191,11 +199,26 @@
 		});
 
 		if (response.ok) {
+			if (response.status === 202) {
+				spots.push({
+				title: formData?.title,
+				description: formData?.description,
+				rainprotected: formData?.isRainproof,
+				parkorstreet: formData?.isPark,
+				raiting: 3.0,
+				imagelink: fallBackImage,
+				latitude: tempMarker?.getLatLng().lat,
+				longitude: tempMarker?.getLatLng().lng,
+				obstacles: formData?.obstacles,
+				adress: adress
+				});
+			}
 			if (tempMarker) map.removeLayer(tempMarker);
 			tempMarker = null;
 			formData = null;
 			map.off('click');
-		} else {
+		}
+		else {
 			console.error('Failed to add spot');
 		}
 
@@ -203,16 +226,24 @@
 	}
 
 	async function updateMarkers() {
-		try {
-            spots = await fetch('/api/spots').then(res => res.json());
-            if (L && map) {
-                createMarkerFromSpots(spots);
-            } else {
-                console.error('Leaflet or map not initialized');
-            }
-        } catch (error) {
-            console.error('Error fetching spots:', error);
-        }
+		if (navigator.onLine) {
+			try {
+				spots = await fetch('/api/spots').then(res => res.json());
+				if (L && map) {
+					createMarkerFromSpots(spots);
+				} else {
+					console.error('Leaflet or map not initialized');
+				}
+			} catch (error) {
+				console.error('Error fetching spots:', error);
+			}
+	} else {
+		if (L && map) {
+			createMarkerFromSpots(spots);
+		} else {
+			console.error('Leaflet or map not initialized');
+		}
+	}
 		markersHaveToBeUpdated.set(false);
 	}
 
@@ -226,15 +257,16 @@
             if (!response.ok) {
                 console.error('Could not reverse geocode coordinates');
                 return 'Error fetching address';
-            }
-
-            const data = await response.json();
-            return data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
-            
-            } catch (error) {
-                console.error(error);
-                return 'Error fetching address';
-            }
+            } else if (response.status === 202) {
+				return 'Adress not requested yet. Will be synced';
+			} else {
+				const data = await response.json();
+				return data.address.road + (data.address.house_number ? " " + data.address.house_number : "") + ", " + data.address.postcode + " " + data.address.city;
+			}
+        } catch (error) {
+            console.error(error);
+            return 'Error fetching address';
+        }
     }
 
 	$: createMarkerFromSpots($filteredSpotsStore);
