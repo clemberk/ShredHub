@@ -14,7 +14,6 @@
   
     const handleFileChange = (event) => {
       for(const file of event.target.files){
-        console.log(file);
         images.push(file);
       }
     };
