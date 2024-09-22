@@ -82,7 +82,7 @@
             </div>
             <hr>
             <div class="mt-1">
-                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {spot.address} </p>
+                <p class="text-sm text-gray-600"><span class="font-bold">Adresse:</span> <br> {spot.adress} </p>
                 <p class="text-sm text-gray-600"><span class="font-bold">Obstacles:</span> <br>{createObstacleString(spot)}</p>
                 <p class=" pb-0 text-sm text-gray-600">
                     <span class="font-bold">Bilder: </span> 

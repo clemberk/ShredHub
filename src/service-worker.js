@@ -32,32 +32,30 @@ self.addEventListener('activate', (event) => {
 		}
 	}
 	event.waitUntil(deleteOldCaches());
-
-	async function syncMessagesLater() {
-		const registration = await self.registration;
-		try {
-		  await registration.sync.register("sync-post-requests");
-		} catch {
-		  console.log("Background Sync could not be registered!");
-		}
-	  }
-	event.waitUntil(syncMessagesLater());
 });
 
 navigator.connection.onchange = async (e) => {
 	if (navigator.onLine) {
-		await syncPostRequests()
+		await syncRequests();
 	} else {
 		console.log('Device is offline')
 	}
 }
 
 self.addEventListener('fetch', (event) => {
-	// ignore POST requests etc
 	if (event.request.method === 'POST'){
 		async function respond() {
 			const res = await handlePostRequest(event.request)
 			if(res){
+				return res;
+			}
+		}
+		event.respondWith(respond());
+	} else if (event.request.method === 'DELETE') {
+		console.log('DELETE request');
+		async function respond() {
+			const res = await handleDeleteRequest(event.request);
+			if(res){	
 				return res;
 			}
 		}
@@ -116,11 +114,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('sync', (event) => {
 	if (event.tag === 'sync-post-requests') {
-	  	event.waitUntil(() =>{
-			syncPostRequests().finally(async () => {
-				await clearStore();
-			}
-		)});
+	  	event.waitUntil(syncPostRequests());
 	} else {
 		console.log('Unknown sync event', event.tag);
 	}
@@ -138,7 +132,6 @@ async function handlePostRequest(request) {
 	  try {
 	    await storeFailedRequest(clonedRequest);  // Verwende await hier, um sicherzustellen, dass es abgeschlossen wird
 	    console.log('Request stored for sync');
-		await self.registration.sync.register("sync-post-requests");
 	    return new Response('Request stored for sync', { status: 202 });
 	  } catch (storeError) {
 	    console.error('Failed to store request:', storeError);
@@ -147,6 +140,19 @@ async function handlePostRequest(request) {
 	}
 }
 
+async function handleDeleteRequest(request) {
+	const db = await openDatabase();
+	const transaction = db.transaction([STORE_NAME], 'readwrite');
+	const store = transaction.objectStore(STORE_NAME);
+	try {
+		await storeFailedRequest(request.clone());
+		console.log('Request stored for sync');
+		return new Response('Request stored for sync', { status: 202 });
+	} catch (error) {
+		console.error('Failed to store request:', error);
+		throw error;
+	}
+}
   
 async function storeFailedRequest(request) {
 	const db = await openDatabase();
@@ -223,7 +229,7 @@ async function storeFailedRequest(request) {
   }
   
   // Sync stored requests when online
-  async function syncPostRequests() {
+  async function syncRequests() {
 	const db = await openDatabase();
 	const transaction = db.transaction([STORE_NAME], 'readonly');
 	const store = transaction.objectStore(STORE_NAME);
@@ -251,44 +257,55 @@ async function storeFailedRequest(request) {
 					console.error('Failed to fetch image:', error);
 				}
 			} else if (request.url.includes('reverse')){
-				const response = await fetch(request.url, {
-					method: 'POST',
-					body: request.body,
-					headers: {
-						'Content-Type': 'application/json'
-					}
-				});
-				const responseJson = await response.json();
-				addressOfCurrentSpot = responseJson.display_name;
+				try{
+					const response = await fetch(request.url, {
+						method: 'POST',
+						body: request.body,
+						headers: {
+							'Content-Type': 'application/json'
+						}
+					});
+					const responseJson = await response.json();
+					addressOfCurrentSpot = responseJson.display_name;
+				} catch (error) {
+					console.error('Failed to fetch address:', error);
+					addressOfCurrentSpot = "Adress could not be converted";
+				}
 			} else if (request.url.includes('spots')){
-				const bodyClone = await request.body;
-				bodyClone.imagelink = imageArray.toString();
-				bodyClone.adress = addressOfCurrentSpot;
-				addressOfCurrentSpot = "";
-				imageArray = [];
-				const response = await fetch(request.url, {
-					method: 'POST',
-					body: JSON.stringify(bodyClone),
-					headers: {
-						'Content-Type': 'application/json'
+				if (request.method === 'POST'){
+					const bodyClone = await request.body;
+					bodyClone.imagelink = imageArray.toString();
+					bodyClone.adress = addressOfCurrentSpot;
+					addressOfCurrentSpot = "";
+					imageArray = [];
+					try {
+						await fetch(request.url, {
+							method: 'POST',
+							body: JSON.stringify(bodyClone),
+							headers: {
+								'Content-Type': 'application/json'
+							}
+						});
+					} catch (error) {
+						console.error('Failed to post spot:', error);
 					}
-				});
-				const responseJson = await response.json();
+				} else if (request.method === 'DELETE'){
+					try {
+						await fetch(request.url, {
+							method: 'DELETE',
+						});
+					} catch (error) {
+						console.error('Failed to delete spot:', error);
+					}
+				}
 			}
 		}
-  		}
-	}
-  }
-
-  async function clearStore() {
-	const db = await openDatabase();
-	const transaction = db.transaction([STORE_NAME], 'readwrite');
-	const store = transaction.objectStore(STORE_NAME);
-	result = await store.clear();
-	result.onsuccess = () => {
-	  console.log('Store cleared');
-	}
-	result.onerror = (event) => {
-	  console.error('Failed to clear store:', event.target.error);
-	}
-  }
+		const transaction = db.transaction([STORE_NAME], 'readwrite');
+		const store = transaction.objectStore(STORE_NAME);
+		const request = await store.clear();
+		request.onsuccess = () => {
+			console.log('Stored requests cleared');
+		}
+	  }
+  	}
+}

@@ -27,6 +27,7 @@
 	let showFilterMenu = false;
 	let showCarousel = false;
 	let spotImageString = "";
+	let isOnline = navigator.onLine;
 
 	const dispatch = createEventDispatcher();
 
@@ -80,6 +81,7 @@
 
 	onMount(async () => {
 		await importLeaflet();
+		window.addEventListener('online', handleNetworkChange)
 		requestAnimationFrame(() => {
 			// initialize the map
 			const mapContainer = document.getElementById('map');
@@ -97,6 +99,15 @@
 		});
 		updateMarkers();
 	});
+
+	function handleNetworkChange() {
+		if (isOnline) {
+			setTimeout(() => {
+				updateMarkers();
+			}, 1000);
+			
+		}
+	}
 
 	function createMarkerFromSpots(spots) {
 		markers.forEach(marker => map.removeLayer(marker));
@@ -168,7 +179,6 @@
 			let imageString = "";
 			if (imageResponse.status === 200) {
 				const result = await imageResponse.json();
-				console.log(result);
 				imageString = result.filePath;
 				imageArray.push(imageString);
 			} else if (imageResponse.status === 202) {
@@ -190,7 +200,7 @@
 				rainprotected: formData?.isRainproof,
 				parkorstreet: formData?.isPark,
 				raiting: 3.0,
-				imagelink: "",
+				imagelink: imageArray.toString(),
 				lat: tempMarker?.getLatLng().lat,
 				lng: tempMarker?.getLatLng().lng,
 				obstacles: formData?.obstacles,
