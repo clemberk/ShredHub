@@ -1,4 +1,6 @@
-# ShredHub - User Guide
+# ShredHub - User Guide und Dokumentation
+
+Clemens Berkenhoff und Anton Diettrich 
 
 ## 1. Setting up the App
 
@@ -68,3 +70,18 @@ Hier können alle Spots auf einmal in einer übersichtlichen Liste angezeigt wer
 <img src="addspot.png" alt="Add-Spot" width="50%">
 
 Hier kann ein neuer Spot hinzugefügt werden. Zuerst werden alle Eigenschaften des Spots angegeben, dann Bilder hinzugefügt und anschließend mithilfe des Buttons "Marker setzen" bestätigt. Anschließend kann ein Marker auf der Karte platziert werden, mit einem weiteren Klick auf "Apply Marker" kann der Spot schließlich bestätigt und in die Datenbank aufgenommen werden.
+
+## PWA Funktionalität
+Im folgenden Abschnitt werden die begriffe "Online-" und "Offline-Modus" verwendet. Der "Online-Modus" bezieht sich dabei auf den Status der App mit angebundener Internet Verbidung und "Offline-Modus" bezieht sich auf den Status der App ohne angebundene Internet Verbindung.
+
+In unserer App werden 3 verschiedene Arten von Reuqests verwaltet (GET, POST und DELETE). Um mit diesen Requests im Offline Modus umzugehen, haben wir zwei verschiedene Technologien des Service Workers genutzt. Zum einen den internen Cache im Browser um alle GET Requests im Online Modus zu chachen und für eine Offline Verwendung zu speichern. Dazu werden alle Responses auf GET Requests die im Online Modus empfangen werden zwischengespeichert. Falls die App sich später im Offline-Modus befindet, können alle GET Requests die bisher von der App schon getätigt wurden aus dem Cache abgerufen werden. Dazu werden die GET Requests vom service-worker abgefangen und es wird überprüft, ob der atuelle Request im Cache vorliegt oder nicht.
+
+<img src="cache.png" alt="Indexed DB" width="100%">
+
+Die POST und DELTE Requests können nicht im Cache gespeichert werden, weshalb wir uns dazu entschieden haben die Indexed DB zu verwenden. In dieser Datenbank können indizierte Objekte gespeichert werden. Anders als bei den GET Requests werden die POST und DELETE Requests nur abgefangen, falls sich die App im Offline-Modus befindet. Diese Rquests werden dann in Objekte umgewandelt und in der Indexed DB gespeichert. Der service-worker hört auf Änderungen des Network Modus (Online/Offline) und synchronisiert alle in der Indexed DB gespeicherten Requests und löscht im Anschluss die Einträge. Alle in der App verwalteten und angezeigten Daten werden sowohl im Offline als auch im Online Modus verändert und nur nochmal synchronisiert falls die App wieder online sein sollte.
+
+<img src="indexed_db.png" alt="Indexed DB" width="100%">
+
+## Ausblick und Verbesserungsmöglichkeiten
+Das Verwalten des Löschens ist in der App im Offline Modus noch nicht zu 100% abgebildet, da das lokale löschen des Spots aus Zeitgründen nicht implementiert wurde. Ferner gibt es noch vereinzelte Bugs, welche behoben werden können, um die aktuellen Funktionalitäten abzurunden. 
+Für weiterführende Features und Entwicklungen sind im Backend schon Datenbanktabellen zu Nutzern und Kommentaren enthalten. Die App könnte neben dem Verwalten von Skate Spots auch ein Soziales Netzwek für Menschen mit diesem Hobby sein. Dazu kann eine Nutzerverwaltung und Authentifizierung implementiert werden und zusätzliche Features für Kommentare und Bewertungsfunktionen. Die PWA Funktionalität zum Verwalten dieser POST Requests ist mit der momentanen Implementierung schon abgebildet, da POST reuqests jeglicher Art gespeichert und synchronisiert werden.
