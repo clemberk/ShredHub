@@ -21,8 +21,11 @@ docker compose up -d
 4. Das Dashboard des Backends kann unter http://localhost:8000 erreicht werden
 5. Es kann sich mit den in der .env Datei gespeicherten Credentials eingeloggt werden (Username: admin, Password: admin)
 6. Navigieren Sie zum 'Storage' in der linken Menüleiste und erstellen sie einen public bucket mit dem Namen spots
+
 <img src="storage.png" alt="Filter-Menü" width="50%">
+
 <img src="bucket.png" alt="Filter-Menü" width="50%">
+
 7. Navigieren Sie im Dashboard zum 'Table Editor' im Menü auf der linken Seite
 8. Falls dort die Tabellen 'spots', 'users' und 'comments' vorhanden sind können Sie die Schritte 8. - 12. ignorieren
 9. Falls diese Tabellen nicht vorhanden sind, wurde das initiale SQL Skript nicht ausgeführt
@@ -41,7 +44,10 @@ cd shredhub
 npm i
 npm run dev
 ```
+Bei Fragen oder Problemen zum Setup bitte an anton.diettrich@stud.htwk-leipzig.de oder clemens.berkenhoff@stud.htwk-leipzig.de wenden
 
+*Der Quellcode ist unetr https://gitlab.dit.htwk-leipzig.de/sose2024 zu finden*
+Alle Einladungsanfragen werden angenommen
 
 ## 2. Use The App
 Die Idee von ShredHub ist die übersichtliche und einfache Verwaltung von Skateboard-Spots in einer kompakten Progressive Web App. Wir suchen schon länger nach einer Anwendung, die es ermöglicht alle möglichen Skate-Spots und -Parks aufzulisten und einzusehen. Da es eine solche App scheinbar noch nicht gibt, haben wir es uns zur Aufgabe gemacht, diese selbst zu entwickeln:
