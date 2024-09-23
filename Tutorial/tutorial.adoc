@@ -1,0 +1,115 @@
+= ShredHub - User Guide und Dokumentation
+
+Clemens Berkenhoff und Anton Diettrich 
+
+== 1. Setting up the App
+
+=== 1.1. Getting the Backend (Supabase) running
+
+==== 1. Supabase Repository clonen
+
+[source,bash]
+----
+git clone --depth 1 https://github.com/supabase/supabase
+----
+
+==== 2. In den Docker Ordner von supabase gehen
+
+[source,bash]
+----
+cd supabase/docker
+----
+
+==== 3. Dokcer images pullen
+
+[source,bash]
+----
+docker compose pull
+----
+
+==== 4. Starten der Docker container im detached Modus
+
+[source,bash]
+----
+docker compose up -d
+----
+
+==== 5. Das Dashboard des Backends kann unter http://localhost:8000 erreicht werden
+==== 6. Es kann sich mit den in der .env Datei gespeicherten Credentials eingeloggt werden (Username: admin, Password: admin)
+==== 7. Navigieren Sie zum 'Storage' in der linken Menüleiste und erstellen sie einen public bucket mit dem Namen spots
+
+image::storage.png[]
+image::bucket.png[]
+
+==== 8. Navigieren Sie zum 'SQL Editor' in der linken Menüleiste
+==== 9. Kopieren Sie das SQL SKript aus der shredhub/seed.sql Datei und fügen Sie es im Editor ein
+==== 10. Führen Sie das Skript aus
+
+Nun ist das Backend aufgesetzt und mit den Nötigen Daten für das Frontend befüllt.
+
+=== 1.2. Installieren der Node Module und starten der PWA
+
+Um das Frontend zu starten muss der Nutzer in den shredhub Ordner gehen und alle notwendigen node module herunterladen. Hierzu ist die Node Version 21 notwendig.
+
+----
+cd shredhub
+npm i
+npm run dev
+----
+
+Bei Fragen oder Problemen zum Setup bitte an link:mailto:&#97;n&#116;&#x6f;n&#x2e;&#x64;iet&#x74;&#x72;&#105;c&#104;&#x40;&#115;&#116;&#x75;d&#46;&#104;&#x74;&#x77;k&#45;&#x6c;&#101;&#x69;p&#122;ig&#46;&#x64;&#x65;[&#97;n&#116;&#x6f;n&#x2e;&#x64;iet&#x74;&#x72;&#105;c&#104;&#x40;&#115;&#116;&#x75;d&#46;&#104;&#x74;&#x77;k&#45;&#x6c;&#101;&#x69;p&#122;ig&#46;&#x64;&#x65;] oder link:mailto:c&#x6c;&#x65;&#109;&#x65;n&#115;.&#x62;&#101;rk&#101;n&#x68;&#111;f&#x66;&#64;&#x73;&#116;ud.h&#x74;&#119;&#107;-&#108;e&#105;&#112;&#x7a;&#105;&#103;&#x2e;&#x64;&#x65;[c&#x6c;&#x65;&#109;&#x65;n&#115;.&#x62;&#101;rk&#101;n&#x68;&#111;f&#x66;&#64;&#x73;&#116;ud.h&#x74;&#119;&#107;-&#108;e&#105;&#112;&#x7a;&#105;&#103;&#x2e;&#x64;&#x65;] wenden
+
+_Der Quellcode ist unetr https://gitlab.dit.htwk-leipzig.de/sose2024 zu finden_
+Alle Einladungsanfragen werden angenommen
+
+== 2. Use The App
+
+Die Idee von ShredHub ist die übersichtliche und einfache Verwaltung von Skateboard-Spots in einer kompakten Progressive Web App. Wir suchen schon länger nach einer Anwendung, die es ermöglicht alle möglichen Skate-Spots und -Parks aufzulisten und einzusehen. Da es eine solche App scheinbar noch nicht gibt, haben wir es uns zur Aufgabe gemacht, diese selbst zu entwickeln:
+Wir haben uns dabei für eine Single-Page-Application entschieden, um schneller durch die App navigieren zu können. Die Startseite der App sieht folgendermaßen aus:
+
+image::startpage.png[]
+
+Die Marker repräsenteiren Skatespots, die bereits hinzugefügt wurden… Sie können angeklickt werden, um einen schnellen Überblick über den jeweiligen Spot zu erhalten:
+
+image::markerpopup.png[]
+
+Es gibt 3 große Grundfunktionen, die von den Schwarzen Buttons im unteren Bereich repräsentiert werden. In der Reihenfolge von links nach rechts:
+
+- Das Filtern von hinzugefügten Spots
+- Das Auflisten der Spots in einer übersichtlichen ListView
+- Das Hinzufügen eines neuen Spots
+
+=== Spots Filtern
+
+image::filtermenu.png[]
+
+Hier können Spots gefiltert werden. Die Suchbar sucht nach Übereinstimmungen in den Namen und Beschreibungen aller Spots und die Checkboxen können verwendet werden um nur Spots mit bestimmten Eigenschaften oder Obstcales anzuzeigen. Die Spotliste und alle Marker werden nach jeder Änderung automatsich an die Filter angepasst.
+
+=== Spot Liste
+
+image::spotlist.png[]
+
+Hier können alle Spots auf einmal in einer übersichtlichen Liste angezeigt werden. Die Koordinaten der Marker werden zu einer Adresse konvertiert, die hier auch angezeigt wird. Hier können außerdem Spots gelöscht werden und mit einem Klick auf ein Vorschaubild des Spots können alle hinterlegten Bilder des Spots angezeigt werden.
+
+=== Spot Hinzufügen
+
+image::addspot.png[]
+
+Hier kann ein neuer Spot hinzugefügt werden. Zuerst werden alle Eigenschaften des Spots angegeben, dann Bilder hinzugefügt und anschließend mithilfe des Buttons "Marker setzen" bestätigt. Anschließend kann ein Marker auf der Karte platziert werden, mit einem weiteren Klick auf "Apply Marker" kann der Spot schließlich bestätigt und in die Datenbank aufgenommen werden.
+
+== PWA Funktionalität
+
+Im folgenden Abschnitt werden die begriffe "Online-" und "Offline-Modus" verwendet. Der "Online-Modus" bezieht sich dabei auf den Status der App mit angebundener Internetverbindung und "Offline-Modus" bezieht sich auf den Status der App ohne angebundene Internetverbindung.
+
+In unserer App werden 3 verschiedene Arten von Requests verwaltet (GET, POST und DELETE). Um mit diesen Requests im Offline Modus umzugehen, haben wir zwei verschiedene Technologien des Service Workers genutzt. Zum einen den internen Cache im Browser um alle GET Requests im Online Modus zu cachen und für eine Offline Verwendung zu speichern. Dazu werden alle Responses auf GET Requests die im Online Modus empfangen werden zwischengespeichert. Falls die App sich später im Offline-Modus befindet, können alle GET Requests die bisher von der App schon getätigt wurden, aus dem Cache abgerufen werden. Dazu werden die GET Requests vom service-worker abgefangen und es wird überprüft, ob der aktuelle Request im Cache vorliegt oder nicht.
+
+image::cache.png[]
+
+Die POST und DELETE Requests können nicht im Cache gespeichert werden, weshalb wir uns dazu entschieden haben die Indexed DB zu verwenden. In dieser Datenbank können indizierte Objekte gespeichert werden. Anders als bei den GET Requests werden die POST und DELETE Requests nur abgefangen, falls sich die App im Offline-Modus befindet. Diese Requests werden dann in Objekte umgewandelt und in der Indexed DB gespeichert. Der service-worker hört auf Änderungen des Network Modus (Online/Offline) und synchronisiert alle in der Indexed DB gespeicherten Requests und löscht im Anschluss die Einträge. Alle in der App verwalteten und angezeigten Daten werden sowohl im Offline als auch im Online Modus verändert und nur nochmal synchronisiert, falls die App wieder online sein sollte.
+
+image::indexed_db.png[]
+
+== Ausblick und Verbesserungsmöglichkeiten
+
+Das Verwalten des Löschens ist in der App im Offline Modus noch nicht zu 100% abgebildet, da das lokale löschen des Spots aus Zeitgründen nicht implementiert wurde. Ferner gibt es noch vereinzelte Bugs, welche behoben werden können, um die aktuellen Funktionalitäten abzurunden.
+Für weiterführende Features und Entwicklungen sind im Backend schon Datenbanktabellen zu Nutzern und Kommentaren enthalten. Die App könnte neben dem Verwalten von Skate Spots auch ein Soziales Netzwek für Menschen mit diesem Hobby sein. Dazu kann eine Nutzerverwaltung und Authentifizierung implementiert werden und zusätzliche Features für Kommentare und Bewertungsfunktionen. Die PWA Funktionalität zum Verwalten dieser POST Requests ist mit der momentanen Implementierung schon abgebildet, da POST reuqests jeglicher Art gespeichert und synchronisiert werden.
