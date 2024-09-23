@@ -210,17 +210,20 @@
 
 		if (response.ok) {
 			if (response.status === 202) {
+				console.log(formData);
+				console.log(tempMarker?.getLatLng().lat, tempMarker?.getLatLng().lng)
+				console.log(fallBackImage)
 				spots.push({
-				title: formData?.title,
-				description: formData?.description,
-				rainprotected: formData?.isRainproof,
-				parkorstreet: formData?.isPark,
-				raiting: 3.0,
-				imagelink: fallBackImage,
-				latitude: tempMarker?.getLatLng().lat,
-				longitude: tempMarker?.getLatLng().lng,
-				obstacles: formData?.obstacles,
-				adress: adress
+					title: formData?.title,
+					description: formData?.description,
+					rainprotected: formData?.isRainproof,
+					parkorstreet: formData?.isPark,
+					raiting: 3.0,
+					imagelink: "",
+					latitude: tempMarker?.getLatLng().lat,
+					longitude: tempMarker?.getLatLng().lng,
+					obstacles: formData?.obstacles,
+					adress: adress
 				});
 			}
 			if (tempMarker) map.removeLayer(tempMarker);
@@ -246,14 +249,15 @@
 				}
 			} catch (error) {
 				console.error('Error fetching spots:', error);
+				spots = [];
 			}
-	} else {
-		if (L && map) {
-			createMarkerFromSpots(spots);
 		} else {
-			console.error('Leaflet or map not initialized');
+			if (L && map) {
+				createMarkerFromSpots(spots);
+			} else {
+				console.error('Leaflet or map not initialized');
+			}
 		}
-	}
 		markersHaveToBeUpdated.set(false);
 	}
 

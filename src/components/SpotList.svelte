@@ -106,7 +106,11 @@
     }
 
   onMount(async () => {
-    spots = await fetch('/api/spots').then(res => res.json());
+    if (navigator.onLine){
+      spots = await fetch('/api/spots').then(res => res.json());
+    } else {
+      filteredSpots = spots;
+    }
     filteredSpotsStore.subscribe(value => { 
     filteredSpots = value;
   });
