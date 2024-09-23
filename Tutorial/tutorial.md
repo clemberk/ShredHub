@@ -2,14 +2,37 @@
 
 ## 1. Setting up the App
 
-#### 1.1. Cloning the Repository (main)
+#### 1.1. Getting the Backend (Supabase) running
 
-To clone the repository, use the following command (for example, using HTTP):
+1. In den Docker Ordner von supabase gehen
+```bash
+cd supabase/docker
 ```
-git clone https://gitlab.dit.htwk-leipzig.de/sose2024/shredhub.git
+2. Dokcer images pullen
+```bash
+docker compose pull
 ```
+3. Starten der Docker container im detached Modus
+```bash
+docker compose up -d
+```
+4. Das Dashboard des Backends kann unter http://localhost:8000 erreicht werden
+5. Es kann sich mit den in der .env Datei gespeicherten Credentials eingeloggt werden (Username: admin, Password: admin)
+6. Navigieren Sie zum 'Storage' in der linken Menüleiste und erstellen sie einen public bucket mit dem Namen spots
+<img src="storage.png" alt="Filter-Menü" width="50%">
+<img src="bucket.png" alt="Filter-Menü" width="50%">
+7. Navigieren Sie im Dashboard zum 'Table Editor' im Menü auf der linken Seite
+8. Falls dort die Tabellen 'spots', 'users' und 'comments' vorhanden sind können Sie die Schritte 8. - 12. ignorieren
+9. Falls diese Tabellen nicht vorhanden sind, wurde das initiale SQL Skript nicht ausgeführt
+10. Navigieren Sie zum 'SQL Editor' in der linken Menüleiste
+11. Kopieren Sie das SQL SKript aus der shredhub/seed.sql Datei und fügen Sie es im Editor ein
+12. Führen Sie das Skript aus
 
-#### 1.2. Installing NPM Packages and Starting the Development Environment
+Nun ist das Backend aufgesetzt und mit den Nötigen Daten für das Frontend befüllt.
+
+
+#### 1.2. Installieren der Node Module und starten der PWA
+Um das Frontend zu starten muss der Nutzer in den shredhub Ordner gehen und alle notwendigen node module herunterladen. Hierzu ist die Node Version 21 notwendig.
 
 ```
 cd shredhub
@@ -17,37 +40,6 @@ npm i
 npm run dev
 ```
 
-#### 1.3. Getting the Backend (Supabase) running
-
-1. Clone the supabase Repository
-```bash
-git clone --depth 1 https://github.com/supabase/supabase
-```
-2. Go into the docker directory
-```bash
-cd supabase/docker
-```
-3. Create a local .env file (copy the .env.example into the env file)
-```bash
-cp .env.example .env
-```
-You can change the DASHBOARD_USERNAME and DASHBOARD_PASSWORD (login of the supabase dashboard)
-
-4. Pull all the docker images
-```bash
-docker compose pull
-```
-5. Start the docker container in detached mode
-```bash
-docker compose up -d
-```
-6. Access the Dashboard at http://localhost:8000
-7. login with the credentials you set in the .env
-8. Add the ANON_KEY from the .env file to the ShredHub .env file as SUPABASE_KEY
-9.  Add "http://localhost:8000" to the Shredhub .env file as SUPABASE_URL
-10.  Login to the Dashboard and navigate to the SQL Editor on the Left SideBar
-11.  Copy and Paste the content of shredhub/init.sql to the Query Field and press RUN
-12.  Copy and Paste the content of shredhub/role-policies.sql to the Query Field and press RUN
 
 ## 2. Use The App
 Die Idee von ShredHub ist die übersichtliche und einfache Verwaltung von Skateboard-Spots in einer kompakten Progressive Web App. Wir suchen schon länger nach einer Anwendung, die es ermöglicht alle möglichen Skate-Spots und -Parks aufzulisten und einzusehen. Da es eine solche App scheinbar noch nicht gibt, haben wir es uns zur Aufgabe gemacht, diese selbst zu entwickeln:
