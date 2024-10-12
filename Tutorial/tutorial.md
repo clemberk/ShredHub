@@ -10,28 +10,33 @@ Clemens Berkenhoff und Anton Diettrich
 ```bash
 cd supabase/docker
 ```
-2. Dokcer images pullen
+2. Environment Datei kopieren (In dieser finden Sie dann auch die Passwörter fürs Backend)
+```bash
+cp env.example .env
+```
+
+3. Dokcer images pullen
 ```bash
 docker compose pull
 ```
-3. Starten der Docker container im detached Modus
+4. Starten der Docker container im detached Modus
 ```bash
 docker compose up -d
 ```
-4. Das Dashboard des Backends kann unter http://localhost:8000 erreicht werden
-5. Es kann sich mit den in der .env Datei gespeicherten Credentials eingeloggt werden (Username: admin, Password: admin)
-6. Navigieren Sie zum 'Storage' in der linken Menüleiste und erstellen sie einen public bucket mit dem Namen spots
+5. Das Dashboard des Backends kann unter http://localhost:8000 erreicht werden
+6. Es kann sich mit den in der .env Datei gespeicherten Credentials eingeloggt werden (Username: admin, Password: admin)
+7. Navigieren Sie zum 'Storage' in der linken Menüleiste und erstellen sie einen public bucket mit dem Namen spots
 
 <img src="storage.png" alt="Filter-Menü" width="50%">
 
 <img src="bucket.png" alt="Filter-Menü" width="50%">
 
-7. Navigieren Sie im Dashboard zum 'Table Editor' im Menü auf der linken Seite
-8. Falls dort die Tabellen 'spots', 'users' und 'comments' vorhanden sind können Sie die Schritte 8. - 12. ignorieren
-9. Falls diese Tabellen nicht vorhanden sind, wurde das initiale SQL Skript nicht ausgeführt
-10. Navigieren Sie zum 'SQL Editor' in der linken Menüleiste
-11. Kopieren Sie das SQL SKript aus der shredhub/seed.sql Datei und fügen Sie es im Editor ein
-12. Führen Sie das Skript aus
+8. Navigieren Sie im Dashboard zum 'Table Editor' im Menü auf der linken Seite
+9. Falls dort die Tabellen 'spots', 'users' und 'comments' vorhanden sind können Sie die Schritte 8. - 12. ignorieren
+10. Falls diese Tabellen nicht vorhanden sind, wurde das initiale SQL Skript nicht ausgeführt
+11. Navigieren Sie zum 'SQL Editor' in der linken Menüleiste
+12. Kopieren Sie das SQL SKript aus der shredhub/seed.sql Datei und fügen Sie es im Editor ein
+13. Führen Sie das Skript aus
 
 Nun ist das Backend aufgesetzt und mit den Nötigen Daten für das Frontend befüllt.
 
