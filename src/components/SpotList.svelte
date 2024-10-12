@@ -1,21 +1,21 @@
 <script>
   import {onMount} from 'svelte';
-  import { carouselImageString, openCarousel, searchTerm } from '../store';
+  import { carouselImageString, openCarousel, searchTerm, spotList } from '../store';
   import { filters, markersHaveToBeUpdated } from '../store';
   import { derived } from 'svelte/store';
 	import Fab, { Icon } from '@smui/icon-button';
   import fallBackImage from '$lib/assets/fallback.png';
 
   export let onClose;
-  export let spots = [];
+
   let filteredSpots = [];
 
   const filteredSpotsStore = derived(
-		[searchTerm, filters],
-		([$searchTerm, $filters]) => {
-			filteredSpots = spots;
+		[searchTerm, filters, spotList],
+		([$searchTerm, $filters, $spotList]) => {
+			filteredSpots = $spotList;
 			if($searchTerm.trim() != "") {
-				filteredSpots = spots.filter(spot => 
+				filteredSpots = $spotList.filter(spot => 
 					spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
 					spot.description.toLowerCase().includes($searchTerm.toLowerCase())
 				);
@@ -106,11 +106,6 @@
     }
 
   onMount(async () => {
-    if (navigator.onLine){
-      spots = await fetch('/api/spots').then(res => res.json());
-    } else {
-      filteredSpots = spots;
-    }
     filteredSpotsStore.subscribe(value => { 
     filteredSpots = value;
   });

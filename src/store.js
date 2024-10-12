@@ -5,6 +5,8 @@ export const markersHaveToBeUpdated = writable(false);
 export const openCarousel = writable(false);
 export const carouselImageString = writable("");
 
+export const spotList = writable([]);
+
 export const filters = writable({
     isRainproof: false,
     isPark: false,

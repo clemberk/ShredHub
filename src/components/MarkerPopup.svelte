@@ -1,9 +1,8 @@
 <script>
-    import { carouselImageString, markersHaveToBeUpdated, openCarousel } from '../store';
+    import { carouselImageString, markersHaveToBeUpdated, openCarousel, spotList } from '../store';
     import fallBackImage from '$lib/assets/fallback.png';
 
     export let spot
-    const spotId = spot.id;
 
     function createObstacleString(currentSpot) {
         let resultString = "";
@@ -26,11 +25,12 @@
 
         if (confirmed) {
             try {
-                const response = await fetch(`/api/spots/${spotId}`, {
+                const response = await fetch(`/api/spots/${spot.id}`, {
                     method: 'DELETE',
                 });
 
                 if (response.ok) {
+                    spotList.update(spots => spots.filter(currentSpot => currentSpot.id != spot.id));
                     console.log('Spot erfolgreich gelöscht');
                     markersHaveToBeUpdated.set(true);
                 } else {

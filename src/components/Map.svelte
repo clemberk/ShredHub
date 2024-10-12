@@ -7,7 +7,7 @@
 	import Fab, { Icon } from '@smui/icon-button';
 	import { createEventDispatcher } from 'svelte';
 	import SpotList from './SpotList.svelte';
-	import { openCarousel, searchTerm, carouselImageString } from '../store';
+	import { openCarousel, searchTerm, carouselImageString, spotList } from '../store';
 	import { filters } from '../store';
 	import { markersHaveToBeUpdated } from '../store';
 	import { derived } from 'svelte/store';
@@ -21,7 +21,6 @@
 	let markers: L.Marker[] = [];
 	let tempMarker: L.Marker | null = null;
 	let formData: FormData | null = null;
-	let spots = [];
 	let showPopup = false;
 	let showSpotList = false;
 	let showFilterMenu = false;
@@ -37,6 +36,12 @@
 		}
   	});
 
+	spotList.subscribe(spots => {
+		if (spots && spots.length > 0) {
+			updateMarkers();  // Call updateMarkers whenever spotList changes
+		}
+	});
+
 	openCarousel.subscribe(value => {
 		if(value) {
 			spotImageString = $carouselImageString
@@ -45,11 +50,12 @@
 	})
 
 	const filteredSpotsStore = derived(
-		[searchTerm, filters],
-		([$searchTerm, $filters]) => {
-			let filteredSpots = spots;
+		[searchTerm, filters, spotList],
+		([$searchTerm, $filters, $spotList]) => {
+			
+			let filteredSpots = $spotList;
 			if($searchTerm.trim() != "") {
-				filteredSpots = spots.filter(spot => 
+				filteredSpots = $spotList.filter(spot => 
 					spot.title.toLowerCase().includes($searchTerm.toLowerCase()) ||
 					spot.description.toLowerCase().includes($searchTerm.toLowerCase())
 				);
@@ -97,6 +103,9 @@
 				console.error('Map container not found');
 			}
 		});
+
+		spotList.set(await fetch('/api/spots').then(res => res.json()));
+		
 		updateMarkers();
 	});
 
@@ -209,23 +218,22 @@
 		});
 
 		if (response.ok) {
-			if (response.status === 202) {
-				console.log(formData);
-				console.log(tempMarker?.getLatLng().lat, tempMarker?.getLatLng().lng)
-				console.log(fallBackImage)
-				spots.push({
-					title: formData?.title,
-					description: formData?.description,
-					rainprotected: formData?.isRainproof,
-					parkorstreet: formData?.isPark,
-					raiting: 3.0,
-					imagelink: "",
-					latitude: tempMarker?.getLatLng().lat,
-					longitude: tempMarker?.getLatLng().lng,
-					obstacles: formData?.obstacles,
-					adress: adress
-				});
-			}
+			spotList.update(currentSpots => [
+					...currentSpots,
+					{
+						title: formData?.title || '',
+						description: formData?.description || '',
+						rainprotected: formData?.isRainproof || false,
+						parkorstreet: formData?.isPark || false,
+						raiting: 3.0,
+						imagelink: imageArray.toString(),
+						latitude: tempMarker?.getLatLng()?.lat || 0,
+						longitude: tempMarker?.getLatLng()?.lng || 0,
+						obstacles: formData?.obstacles || [],
+						adress: adress
+					}
+				]);
+
 			if (tempMarker) map.removeLayer(tempMarker);
 			tempMarker = null;
 			formData = null;
@@ -234,26 +242,24 @@
 		else {
 			console.error('Failed to add spot');
 		}
-
 		updateMarkers();
 	}
 
 	async function updateMarkers() {
 		if (navigator.onLine) {
 			try {
-				spots = await fetch('/api/spots').then(res => res.json());
 				if (L && map) {
-					createMarkerFromSpots(spots);
+					createMarkerFromSpots($spotList);
 				} else {
 					console.error('Leaflet or map not initialized');
 				}
 			} catch (error) {
 				console.error('Error fetching spots:', error);
-				spots = [];
+				spotList.set([]);
 			}
 		} else {
 			if (L && map) {
-				createMarkerFromSpots(spots);
+				createMarkerFromSpots($spotList);
 			} else {
 				console.error('Leaflet or map not initialized');
 			}
